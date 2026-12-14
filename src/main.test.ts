@@ -53,7 +53,6 @@ describe('loadFromUrl', () => {
     const response = await fetch(url, {
       headers: {
         'Accept': 'text/turtle, application/turtle, text/n3, application/n-triples, application/rdf+xml, */*',
-        'User-Agent': 'curl/8.0.0',
       },
     });
 
@@ -101,7 +100,6 @@ describe('loadFromUrl', () => {
     const response = await fetch(url, {
       headers: {
         'Accept': 'text/turtle, application/turtle, text/n3, application/n-triples, application/rdf+xml, */*',
-        'User-Agent': 'curl/8.0.0',
       },
     });
 
@@ -132,7 +130,6 @@ describe('loadFromUrl', () => {
     const response = await fetch(url, {
       headers: {
         'Accept': 'text/turtle',
-        'User-Agent': 'curl/8.0.0',
       },
     });
 
@@ -148,7 +145,6 @@ describe('loadFromUrl', () => {
     await expect(fetch(url, {
       headers: {
         'Accept': 'text/turtle',
-        'User-Agent': 'curl/8.0.0',
       },
     })).rejects.toThrow('Network error');
   });

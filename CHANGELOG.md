@@ -1,3 +1,49 @@
+# [2.12.0](https://github.com/alelom/OntoCanvas/compare/v2.11.0...v2.12.0) (2026-11-20)
+
+
+### Bug Fixes
+
+* **#253:** put back the spaces in the size messages; a result added again replaces the earlier one ([43fb465](https://github.com/alelom/OntoCanvas/commit/43fb46592d31189d9f35ee0c6e09fde4209c2651)), closes [#253](https://github.com/alelom/OntoCanvas/issues/253)
+
+
+### Features
+
+* **#251:** let a folder hold up to 50,000 files ([f329b03](https://github.com/alelom/OntoCanvas/commit/f329b033496136118df3f8d62c93812ee4a05545)), closes [#251](https://github.com/alelom/OntoCanvas/issues/251)
+* **#251:** raise the data limit to 50 MB, asking first with the memory it takes ([8318a45](https://github.com/alelom/OntoCanvas/commit/8318a457df8e956356d023ef5adbffdc4a415826)), closes [#251](https://github.com/alelom/OntoCanvas/issues/251)
+* **#253:** add a CONSTRUCT result to the data, and query the ontologies read as context ([804de9e](https://github.com/alelom/OntoCanvas/commit/804de9eafdfb0205d1fbf46813f62b9b253582f4)), closes [#253](https://github.com/alelom/OntoCanvas/issues/253)
+* **#253:** the promotion example uses ADIRO's own rule and assertions ([aa21983](https://github.com/alelom/OntoCanvas/commit/aa21983a243b9222913a2f4a04671a4565968077)), closes [#253](https://github.com/alelom/OntoCanvas/issues/253)
+
+# [2.11.0](https://github.com/alelom/OntoCanvas/compare/v2.10.0...v2.11.0) (2026-11-19)
+
+
+### Bug Fixes
+
+* **#247:** label an individual across stores; show the definition in the edge and data-property dialogs ([ca85c6e](https://github.com/alelom/OntoCanvas/commit/ca85c6ee67ed525bea39d6e8006d40bd50591257)), closes [#247](https://github.com/alelom/OntoCanvas/issues/247)
+
+
+### Features
+
+* **#247:** show skos:definition as a term's description, with rdfs:comment after it as an optional setting ([ef07af3](https://github.com/alelom/OntoCanvas/commit/ef07af35e54aff504970ed692d8e9e25c563d4b2)), closes [#247](https://github.com/alelom/OntoCanvas/issues/247)
+* **#249:** choose a term's label by the display language, as descriptions are ([f08e758](https://github.com/alelom/OntoCanvas/commit/f08e75872f87797e0e0885e36bfd9cddb64e02e6)), closes [#249](https://github.com/alelom/OntoCanvas/issues/249)
+* **#250:** show skos:prefLabel as a term's label when it has no rdfs:label ([a94965f](https://github.com/alelom/OntoCanvas/commit/a94965f6571b2dfda5ac3680317a089aaa1fda7b)), closes [#250](https://github.com/alelom/OntoCanvas/issues/250)
+
+# [2.10.0](https://github.com/alelom/OntoCanvas/compare/v2.9.0...v2.10.0) (2026-11-11)
+
+
+### Bug Fixes
+
+* **sparql:** "Show in graph" finds the drawn individuals a result names, and the links between them ([b27b134](https://github.com/alelom/OntoCanvas/commit/b27b1349dabb1f07110eb77434a2c87a3e255b08)), closes [#209](https://github.com/alelom/OntoCanvas/issues/209)
+* **sparql:** the [#244](https://github.com/alelom/OntoCanvas/issues/244) review: the report says what "Show in graph" did, a result's outline goes when the individuals change ([32de24f](https://github.com/alelom/OntoCanvas/commit/32de24ffa1b0c4c49c60e32c9af57c6cca4cdfd0))
+
+
+### Features
+
+* **checks:** the SHACL report shows a shape's focus nodes in the graph, or all of them ([dfdd136](https://github.com/alelom/OntoCanvas/commit/dfdd136b089d5856cdf6ed0f35b69f33658b686e))
+* **sparql:** "Select in graph" draws the individuals a result names that are not drawn, then selects them ([46cee42](https://github.com/alelom/OntoCanvas/commit/46cee428147500ed632f2edd7fa3b46ad7991257)), closes [#207](https://github.com/alelom/OntoCanvas/issues/207)
+* **sparql:** a query result is outlined in the graph by itself after each Run, and brought into view ([08c7bf8](https://github.com/alelom/OntoCanvas/commit/08c7bf872dc9ee35b2de0ea3ce4957b29d430121))
+* **sparql:** CONSTRUCT and DESCRIBE results are shown in the graph by their triples ([8709e90](https://github.com/alelom/OntoCanvas/commit/8709e904dfbfa0132ef0e830366d2bec52cab73f))
+* **sparql:** the outline of a query result pulses, as the search's does, in blue ([8348755](https://github.com/alelom/OntoCanvas/commit/8348755e03d25d00867cc11cb59490e306060cd8))
+
 # [2.9.0](https://github.com/alelom/OntoCanvas/compare/v2.8.0...v2.9.0) (2026-11-10)
 
 
