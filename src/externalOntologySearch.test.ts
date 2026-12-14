@@ -765,7 +765,7 @@ describe('externalOntologySearch', () => {
           status: 200,
           url: 'https://example.github.io/onto/index.html',
           headers: { get: (name: string) => (name === 'content-type' ? 'text/html' : null) },
-          text: async () => '<html><head><link rel="alternate" type="text/turtle" href="https://example.github.io/onto/onto.ttl"></head></html>',
+          text: async () => '<!DOCTYPE html><html><head><link rel="alternate" type="text/turtle" href="https://example.github.io/onto/onto.ttl"></head></html>',
         })
         .mockResolvedValue(notFound);
 
