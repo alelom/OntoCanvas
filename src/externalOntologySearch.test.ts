@@ -747,4 +747,43 @@ describe('externalOntologySearch', () => {
       expect(result).toBeNull();
     });
   });
+
+  // A header outside the CORS safelist makes WebKit (every browser on iOS/iPadOS) send a preflight first, which
+  // w3id.org answers with a redirect and GitHub Pages with 405, so the load fails there (#254).
+  describe('requests need no CORS preflight', () => {
+    const SAFELISTED = new Set(['accept', 'accept-language', 'content-language', 'content-type', 'range']);
+    const unsafeHeaderNames = () =>
+      (global.fetch as ReturnType<typeof vi.fn>).mock.calls
+        .flatMap(([, init]) => Object.keys((init?.headers as Record<string, string>) ?? {}))
+        .filter((name) => !SAFELISTED.has(name.toLowerCase()));
+    const notFound = { ok: false, status: 404, headers: { get: () => null }, text: async () => '' };
+
+    it('sends only safelisted headers on the first request, the alternate link and the guessed Turtle URLs', async () => {
+      (global.fetch as ReturnType<typeof vi.fn>)
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          url: 'https://example.github.io/onto/index.html',
+          headers: { get: (name: string) => (name === 'content-type' ? 'text/html' : null) },
+          text: async () => '<html><head><link rel="alternate" type="text/turtle" href="https://example.github.io/onto/onto.ttl"></head></html>',
+        })
+        .mockResolvedValue(notFound);
+
+      await fetchExternalOntologyTtl('https://example.org/onto');
+
+      expect((global.fetch as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(2);
+      expect(unsafeHeaderNames()).toEqual([]);
+    });
+
+    it('sends only safelisted headers on the known fallback after a timeout', async () => {
+      (global.fetch as ReturnType<typeof vi.fn>)
+        .mockRejectedValueOnce(Object.assign(new Error('aborted'), { name: 'AbortError' }))
+        .mockResolvedValue(notFound);
+
+      await fetchExternalOntologyTtl('https://w3id.org/dano');
+
+      expect((global.fetch as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2);
+      expect(unsafeHeaderNames()).toEqual([]);
+    });
+  });
 });
