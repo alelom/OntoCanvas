@@ -127,6 +127,10 @@ body.ontocanvas-embedded #edgeColorsLegend {
   overflow: hidden;
   width: 100%;
   height: 100%;
+  /* Touch and hold opens the context menu (#256): not the system's text selection or callout. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 /* vis-network's own tooltip is hidden: the app shows one tooltip for nodes, edges and labels (#109, canvasTooltip.ts). */
 .vis-network div.vis-tooltip {

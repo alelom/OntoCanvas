@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest';
 import { attachTouchGestures, LONG_PRESS_MS, touchCentroid, pannedViewPosition, type TouchGestureView } from './touchGestures';
 
 type Point = { clientX: number; clientY: number };
@@ -37,14 +38,14 @@ describe('touchCentroid and pannedViewPosition', () => {
 describe('attachTouchGestures', () => {
   let container: HTMLElement;
   let view: ReturnType<typeof fakeView>;
-  let onLongPress: ReturnType<typeof vi.fn>;
+  let onLongPress: Mock<(clientX: number, clientY: number) => void>;
 
   beforeEach(() => {
     vi.useFakeTimers();
     container = document.createElement('div');
     document.body.appendChild(container);
     view = fakeView();
-    onLongPress = vi.fn();
+    onLongPress = vi.fn<(clientX: number, clientY: number) => void>();
     attachTouchGestures(view, container, { onLongPress });
   });
 

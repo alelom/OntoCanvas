@@ -20,6 +20,7 @@ import { resultOutlineTargets } from './resultHighlight';
 import { updateSelectionInfoDisplay } from '../ui/selectionInfo';
 import { isEmbedded } from '../utils/embedMode';
 import { getEdgeIdAtLabelPoint } from './canvasHelpers';
+import { attachTouchGestures } from './touchGestures';
 import { Network } from 'vis-network/esnext';
 
 export function setupNetworkSelectionAndNavigation(
@@ -66,10 +67,27 @@ export function setupNetworkSelectionAndNavigation(
     return false;
   }, true); // Use capture phase to catch early
 
-  const getContainerCoords = (e: MouseEvent) => {
+  const getContainerCoords = (e: { clientX: number; clientY: number }) => {
     const rect = container.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
+
+  /** The node or edge (line, or — falling back — the edge's label box) a context menu opened at `coords` is for. */
+  const contextMenuTargetAt = (coords: { x: number; y: number }) => {
+    const nodeAt = net.getNodeAt(coords);
+    const edgeAt = net.getEdgeAt(coords) ?? (nodeAt == null ? getEdgeIdAtLabelPoint(net, coords) : null);
+    return { nodeId: nodeAt != null ? String(nodeAt) : null, edgeId: edgeAt != null ? String(edgeAt) : null };
+  };
+
+  // A touch screen has no right button: two fingers pan, and touch and hold opens the context menu (#256).
+  attachTouchGestures(net, container, {
+    onLongPress: (clientX, clientY) => {
+      hideCanvasTooltip(true);
+      const { nodeId, edgeId } = contextMenuTargetAt(getContainerCoords({ clientX, clientY }));
+      showContextMenu(new MouseEvent('contextmenu', { clientX, clientY }), net, container, nodeId, edgeId, { copyOnly: isEmbedded() });
+    },
+    onPan: () => hideCanvasTooltip(true),
+  });
 
   const handleMouseDown = (e: MouseEvent) => {
     const target = e.target as Node;
@@ -81,15 +99,13 @@ export function setupNetworkSelectionAndNavigation(
     }
     const coords = getContainerCoords(e);
     if (e.button === RIGHT_BUTTON) {
-      // Check if clicking on a node or edge (line, or — falling back — the edge's label box)
-      const nodeAt = net.getNodeAt(coords);
-      const edgeAt = net.getEdgeAt(coords) ?? (nodeAt == null ? getEdgeIdAtLabelPoint(net, coords) : null);
+      const { nodeId, edgeId } = contextMenuTargetAt(coords);
 
       // If clicking on node/edge, don't start panning; store target for context menu (exact click position)
-      if (nodeAt != null || edgeAt != null) {
+      if (nodeId != null || edgeId != null) {
         rightPanStart = null;
-        rightClickNodeId = nodeAt != null ? String(nodeAt) : null;
-        rightClickEdgeId = edgeAt != null ? String(edgeAt) : null;
+        rightClickNodeId = nodeId;
+        rightClickEdgeId = edgeId;
         return;
       }
       rightClickNodeId = null;
