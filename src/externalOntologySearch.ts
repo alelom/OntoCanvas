@@ -194,8 +194,9 @@ export async function fetchExternalOntologyTtl(
       console.log(`Fetching external ontology TTL from: ${normalizedUrl}`);
     }
     
-    // Use HTTP content negotiation through Accept. Send no header outside the CORS safelist: WebKit would preflight
-    // the request, and hosts such as w3id.org and GitHub Pages fail the preflight (#254).
+    // Use HTTP content negotiation through Accept. Send no header outside the CORS safelist: browsers that send it
+    // (WebKit, Firefox) would preflight the request, and hosts such as w3id.org and GitHub Pages fail the preflight
+    // (#254).
     // Add timeout using AbortController
     const controller = new AbortController();
     const timeoutId = setTimeout(() => {

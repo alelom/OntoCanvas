@@ -748,8 +748,9 @@ describe('externalOntologySearch', () => {
     });
   });
 
-  // A header outside the CORS safelist makes WebKit (every browser on iOS/iPadOS) send a preflight first, which
-  // w3id.org answers with a redirect and GitHub Pages with 405, so the load fails there (#254).
+  // A header outside the CORS safelist makes the browsers that send it (WebKit, so every browser on iOS/iPadOS, and
+  // Firefox) send a preflight first, which w3id.org answers with a redirect and GitHub Pages with 405, so the load
+  // fails there (#254).
   describe('requests need no CORS preflight', () => {
     const SAFELISTED = new Set(['accept', 'accept-language', 'content-language', 'content-type', 'range']);
     const unsafeHeaderNames = () =>
