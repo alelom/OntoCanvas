@@ -20,7 +20,7 @@ import { resultOutlineTargets } from './resultHighlight';
 import { updateSelectionInfoDisplay } from '../ui/selectionInfo';
 import { isEmbedded } from '../utils/embedMode';
 import { getEdgeIdAtLabelPoint } from './canvasHelpers';
-import { attachTouchGestures } from './touchGestures';
+import { attachTouchGestures, ignoreTouchHold, type VisHoldListeners } from './touchGestures';
 import { Network } from 'vis-network/esnext';
 
 export function setupNetworkSelectionAndNavigation(
@@ -79,7 +79,9 @@ export function setupNetworkSelectionAndNavigation(
     return { nodeId: nodeAt != null ? String(nodeAt) : null, edgeId: edgeAt != null ? String(edgeAt) : null };
   };
 
-  // A touch screen has no right button: two fingers pan, and touch and hold opens the context menu (#256).
+  // A touch screen has no right button: two fingers pan, and touch and hold opens the context menu (#256). vis-network's own
+  // reaction to a held finger is dropped: it would select the node and emit a click before the menu opens.
+  ignoreTouchHold(net as unknown as VisHoldListeners);
   attachTouchGestures(net, container, {
     onLongPress: (clientX, clientY) => {
       hideCanvasTooltip(true);

@@ -41,12 +41,29 @@ describe('Touch gestures on the canvas E2E', () => {
       const menu = document.getElementById('contextMenu');
       return !!menu && menu.style.display !== 'none';
     });
-  /** A point of empty canvas: the top left corner of the graph area, which the fitted graph leaves empty. */
+  /** A point of empty canvas: the bottom left corner of the graph area, which the fitted graph leaves empty (the Add Node
+   * toolbar is at the top). */
   const emptyCanvasPoint = () =>
     page.evaluate(() => {
       const rect = document.getElementById('network')!.getBoundingClientRect();
-      return { x: rect.left + 30, y: rect.top + 30 };
+      return { x: rect.left + 30, y: rect.bottom - 30 };
     });
+  /** The centre of a node on the screen, and its id. */
+  const nodeByLabel = (label: string) =>
+    page.evaluate((wanted) => {
+      const hook = (window as any).__EDITOR_TEST__;
+      const net = hook.getNetwork();
+      const id = hook.getRawData().nodes.find((n: { label: string }) => n.label === wanted).id as string;
+      const dom = net.canvasToDOM(net.getPositions([id])[id]);
+      const rect = document.getElementById('network')!.getBoundingClientRect();
+      return { id, x: rect.left + dom.x, y: rect.top + dom.y };
+    }, label);
+  /** A finger held at `at` until the context menu opens, then lifted. */
+  const hold = async (at: Point) => {
+    await touch('touchStart', [at]);
+    await expect.poll(menuVisible).toBe(true);
+    await touch('touchEnd', []);
+  };
 
   beforeAll(async () => {
     browser = await launchBrowser();
@@ -89,22 +106,34 @@ describe('Touch gestures on the canvas E2E', () => {
   });
 
   it("opens a node's context menu on touch and hold, and keeps it open when the finger lifts", async () => {
-    const beta = await page.evaluate(() => {
-      const net = (window as any).__EDITOR_TEST__.getNetwork();
-      const id = (window as any).__EDITOR_TEST__.getRawData().nodes.find((n: { label: string }) => n.label === 'Beta').id;
-      const dom = net.canvasToDOM(net.getPositions([id])[id]);
-      const rect = document.getElementById('network')!.getBoundingClientRect();
-      return { x: rect.left + dom.x, y: rect.top + dom.y };
-    });
-
-    await touch('touchStart', [beta]);
-    await expect.poll(menuVisible).toBe(true);
-    await touch('touchEnd', []);
+    await hold(await nodeByLabel('Beta'));
 
     // The menu is the node's: it offers to select its parents.
     await page.locator('#contextMenu').getByText('Select all parents', { exact: false }).waitFor({ state: 'visible' });
     // Two frames after the lift, a click it had turned into would have closed the menu.
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     expect(await menuVisible()).toBe(true);
+  });
+
+  it('leaves the selection as a right click does: a hold on another node does not add it', async () => {
+    const alpha = await nodeByLabel('Alpha');
+    await page.evaluate((id) => (window as any).__EDITOR_TEST__.selectNodeById(id), alpha.id);
+
+    await hold(await nodeByLabel('Beta'));
+
+    expect(await page.evaluate(() => (window as any).__EDITOR_TEST__.getSelectedNodes())).toEqual([alpha.id]);
+  });
+
+  // Last: it leaves add-node mode on.
+  it('opens the canvas menu, not the Add Node dialog, on a hold in add-node mode', async () => {
+    await page.locator('.vis-add').click();
+
+    await hold(await emptyCanvasPoint());
+
+    const addNodeDialogOpen = await page.evaluate(() => {
+      const modal = document.getElementById('addNodeModal');
+      return !!modal && modal.style.display !== 'none';
+    });
+    expect(addNodeDialogOpen).toBe(false);
   });
 });

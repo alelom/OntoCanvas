@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest';
-import { attachTouchGestures, LONG_PRESS_MS, touchCentroid, pannedViewPosition, type TouchGestureView } from './touchGestures';
+import { attachTouchGestures, ignoreTouchHold, LONG_PRESS_MS, touchCentroid, anchoredViewPosition, type TouchGestureView } from './touchGestures';
 
 type Point = { clientX: number; clientY: number };
 
@@ -12,11 +12,13 @@ function touch(container: HTMLElement, type: string, touches: Point[]): Event {
   return event;
 }
 
+/** A view whose centre is at the container's top left corner (jsdom lays nothing out), at `scale`. */
 function fakeView(scale = 2): TouchGestureView & { position: { x: number; y: number } } {
   const view = {
     position: { x: 100, y: 50 },
     getViewPosition: () => ({ ...view.position }),
     getScale: () => scale,
+    DOMtoCanvas: (dom: { x: number; y: number }) => ({ x: view.position.x + dom.x / scale, y: view.position.y + dom.y / scale }),
     moveTo: vi.fn((options: { position: { x: number; y: number } }) => {
       view.position = { ...options.position };
     }),
@@ -24,14 +26,14 @@ function fakeView(scale = 2): TouchGestureView & { position: { x: number; y: num
   return view;
 }
 
-describe('touchCentroid and pannedViewPosition', () => {
+describe('touchCentroid and anchoredViewPosition', () => {
   it('is the mean of the touches', () => {
     expect(touchCentroid([{ clientX: 0, clientY: 0 }, { clientX: 10, clientY: 20 }])).toEqual({ x: 5, y: 10 });
   });
 
-  it('moves the view against the fingers, in canvas units', () => {
-    // Fingers 20px right at scale 2: the canvas follows them, so the view centre moves 10 canvas units left.
-    expect(pannedViewPosition({ x: 100, y: 50 }, { x: 20, y: -10 }, 2)).toEqual({ x: 90, y: 55 });
+  it('moves the view so that the anchor is under the fingers again', () => {
+    // The fingers are now over the graph's (110, 45), and were over (100, 50): the view moves by the difference.
+    expect(anchoredViewPosition({ x: 100, y: 50 }, { x: 110, y: 45 }, { x: 100, y: 50 })).toEqual({ x: 90, y: 55 });
   });
 });
 
@@ -62,6 +64,15 @@ describe('attachTouchGestures', () => {
       expect(view.position).toEqual({ x: 90, y: 55 });
       touch(container, 'touchmove', [{ clientX: 40, clientY: 0 }, { clientX: 60, clientY: 0 }]);
       expect(view.position).toEqual({ x: 85, y: 55 });
+    });
+
+    it('keeps the graph under the fingers when another handler moved the view in the same move (vis-network on a pinch)', () => {
+      touch(container, 'touchstart', [{ clientX: 10, clientY: 10 }, { clientX: 30, clientY: 10 }]);
+      // vis-network's pinch moved the view by (7, 3) before the move reached the gestures.
+      view.position = { x: 107, y: 53 };
+      touch(container, 'touchmove', [{ clientX: 30, clientY: 0 }, { clientX: 50, clientY: 0 }]);
+      // The same place as without the other handler: the graph's point under the fingers is the one they came down on.
+      expect(view.position).toEqual({ x: 90, y: 55 });
     });
 
     it('keeps the zoom another handler set during the gesture', () => {
@@ -144,5 +155,29 @@ describe('attachTouchGestures', () => {
     touch(container, 'touchstart', [{ clientX: 40, clientY: 70 }]);
     vi.advanceTimersByTime(LONG_PRESS_MS);
     expect(onLongPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ignoreTouchHold', () => {
+  // vis-network's own "press" (about 250 ms) adds the node under the finger to the selection and emits a click, before the
+  // menu opens: a right click does neither, and the click would open the Add Node dialog in add-node mode.
+  const network = () => {
+    const onHold = vi.fn();
+    return { net: { body: { eventListeners: { onHold } } }, onHold };
+  };
+
+  it.each(['touch', 'pen'])('drops the hold vis-network reacts to for a %s press', (pointerType) => {
+    const { net, onHold } = network();
+    ignoreTouchHold(net);
+    net.body.eventListeners.onHold({ pointerType });
+    expect(onHold).not.toHaveBeenCalled();
+  });
+
+  it('keeps it for the mouse', () => {
+    const { net, onHold } = network();
+    ignoreTouchHold(net);
+    const event = { pointerType: 'mouse' };
+    net.body.eventListeners.onHold(event);
+    expect(onHold).toHaveBeenCalledWith(event);
   });
 });
