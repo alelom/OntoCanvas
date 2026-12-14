@@ -65,8 +65,8 @@ For example `https://alelom.github.io/OntoCanvas/?onto=<ONTOLOGY_URL>&data=<DATA
 OntoCanvas can be embedded in an `<iframe>` (e.g. on an ontology's documentation page) for a compact, **read-only** view. When embedded — automatically inside an iframe, or by adding `?embed=1` to the URL — OntoCanvas:
 
 - hides the top menu and the bottom "Edges" legend for compactness;
-- disables all editing (no Add Node/Edge, no edit dialogs, no delete) — the graph can still be **panned (left or right mouse button), zoomed, and its nodes moved**;
-- offers a read-only **right-click → "Copy URI"** on classes and relationships (the only context-menu item when embedded). If the embedding page is on a different origin, add `allow="clipboard-write"` to the iframe so the browser permits clipboard access; without it OntoCanvas falls back to a legacy copy method;
+- disables all editing (no Add Node/Edge, no edit dialogs, no delete) — the graph can still be **panned (left or right mouse button, or two fingers on a touch screen), zoomed, and its nodes moved**;
+- offers a read-only **right-click (or touch and hold) → "Copy URI"** on classes and relationships (the only context-menu item when embedded). If the embedding page is on a different origin, add `allow="clipboard-write"` to the iframe so the browser permits clipboard access; without it OntoCanvas falls back to a legacy copy method;
 - shows an **"Open in a new tab"** button that opens the same ontology in a full, editable OntoCanvas tab.
 
 ```html
@@ -190,7 +190,7 @@ imports it**; a file nothing places selects every area, and docs select none. Th
 | `display-config` | The display config: options, edge styles, and loading one with an ontology. | 4 |
 | `data-properties` | Data properties: display on nodes, editing, dragging, owl:Thing and the unattached ones. | 7 |
 | `relationships` | Relationships between classes: object properties, restrictions, class expressions, editing and deleting edges. | 12 |
-| `nodes` | Classes on the canvas: adding, renaming, deleting, undo, tooltips, labels and the context menu. | 7 |
+| `nodes` | Classes on the canvas: adding, renaming, deleting, undo, tooltips, labels, the context menu and the touch gestures. | 8 |
 | `annotations` | Annotation properties: the menu, the modals, their values, and styling nodes by annotation. | 5 |
 | `external-refs` | References to other ontologies: the references modal, prefixes, and the external nodes drawn at half opacity. | 5 |
 | `imports` | owl:imports: reading imported ontologies, their properties and versions. | 6 |
