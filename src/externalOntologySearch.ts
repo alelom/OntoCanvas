@@ -194,8 +194,9 @@ export async function fetchExternalOntologyTtl(
       console.log(`Fetching external ontology TTL from: ${normalizedUrl}`);
     }
     
-    // Use HTTP content negotiation - match curl format exactly
-    // Override User-Agent to avoid server serving HTML to browsers
+    // Use HTTP content negotiation through Accept. Send no header outside the CORS safelist: browsers that send it
+    // (WebKit, Firefox) would preflight the request, and hosts such as w3id.org and GitHub Pages fail the preflight
+    // (#254).
     // Add timeout using AbortController
     const controller = new AbortController();
     const timeoutId = setTimeout(() => {
@@ -211,7 +212,6 @@ export async function fetchExternalOntologyTtl(
         method: 'GET',
         headers: {
           'Accept': 'text/turtle, application/rdf+xml, application/ld+json, application/n-triples, text/n3, */*',
-          'User-Agent': 'curl/8.0.0', // Override browser User-Agent to get RDF instead of HTML
         },
         redirect: 'follow', // Explicitly follow redirects (like curl -L)
         signal: controller.signal,
@@ -321,7 +321,7 @@ export async function fetchExternalOntologyTtl(
       
       if (isHtml) {
         // Content negotiation failed - server returned HTML despite Accept: text/turtle
-        // This often happens when servers check User-Agent and serve HTML to browsers
+        // This often happens when a server serves HTML to browsers whatever Accept says
         // Try to extract the actual Turtle URL from HTML alternate links
         debugLog(`[DEBUG] Content negotiation failed for ${normalizedUrl}: received HTML instead of RDF/Turtle.`);
         debugLog(`[DEBUG] Attempting to extract Turtle link from HTML...`);
@@ -352,7 +352,6 @@ export async function fetchExternalOntologyTtl(
                   method: 'GET',
                   headers: {
                     'Accept': 'text/turtle',
-                    'User-Agent': 'curl/8.0.0',
                   },
                   redirect: 'follow',
                   signal: altController.signal,
@@ -453,7 +452,6 @@ export async function fetchExternalOntologyTtl(
                   method: 'GET',
                   headers: {
                     'Accept': 'text/turtle',
-                    'User-Agent': 'curl/8.0.0',
                   },
                   redirect: 'follow',
                   signal: directController.signal,
@@ -550,7 +548,6 @@ export async function fetchExternalOntologyTtl(
               method: 'GET',
               headers: {
                 'Accept': 'text/turtle',
-                'User-Agent': 'curl/8.0.0',
               },
               redirect: 'follow',
               signal: fallbackController.signal,
