@@ -102,7 +102,7 @@ describe('Touch gestures on the canvas E2E', () => {
     await touch('touchEnd', []);
 
     // The menu is the node's: it offers to select its parents.
-    await expect(page.locator('#contextMenu').getByText('Select all parents', { exact: false })).toBeVisible();
+    await page.locator('#contextMenu').getByText('Select all parents', { exact: false }).waitFor({ state: 'visible' });
     // Two frames after the lift, a click it had turned into would have closed the menu.
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     expect(await menuVisible()).toBe(true);
