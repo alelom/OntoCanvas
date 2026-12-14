@@ -1,3 +1,10 @@
+## [2.12.1](https://github.com/alelom/OntoCanvas/compare/v2.12.0...v2.12.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **#254:** stop sending User-Agent, so ontology requests need no CORS preflight ([d895c9e](https://github.com/alelom/OntoCanvas/commit/d895c9ef09a572f1a96d153c447a2cd647260175)), closes [#254](https://github.com/alelom/OntoCanvas/issues/254)
+
 # [2.12.0](https://github.com/alelom/OntoCanvas/compare/v2.11.0...v2.12.0) (2026-11-20)
 
 
