@@ -13,12 +13,13 @@ function touch(container: HTMLElement, type: string, touches: Point[]): Event {
 }
 
 /** A view whose centre is at the container's top left corner (jsdom lays nothing out), at `scale`. */
-function fakeView(scale = 2): TouchGestureView & { position: { x: number; y: number } } {
+function fakeView(scale = 2): TouchGestureView & { position: { x: number; y: number }; scale: number } {
   const view = {
     position: { x: 100, y: 50 },
+    scale,
     getViewPosition: () => ({ ...view.position }),
-    getScale: () => scale,
-    DOMtoCanvas: (dom: { x: number; y: number }) => ({ x: view.position.x + dom.x / scale, y: view.position.y + dom.y / scale }),
+    getScale: () => view.scale,
+    DOMtoCanvas: (dom: { x: number; y: number }) => ({ x: view.position.x + dom.x / view.scale, y: view.position.y + dom.y / view.scale }),
     moveTo: vi.fn((options: { position: { x: number; y: number } }) => {
       view.position = { ...options.position };
     }),
@@ -73,6 +74,19 @@ describe('attachTouchGestures', () => {
       touch(container, 'touchmove', [{ clientX: 30, clientY: 0 }, { clientX: 50, clientY: 0 }]);
       // The same place as without the other handler: the graph's point under the fingers is the one they came down on.
       expect(view.position).toEqual({ x: 90, y: 55 });
+    });
+
+    it('keeps the graph under the fingers through a pinch and a pan in the same move', () => {
+      // The fingers come down around (20, 10), over the graph's (110, 55) at scale 2.
+      touch(container, 'touchstart', [{ clientX: 10, clientY: 10 }, { clientX: 30, clientY: 10 }]);
+      // vis-network zooms to 4 around the fingers' new centre, (120, 10): the graph's point there stays put.
+      const pivot = view.DOMtoCanvas({ x: 120, y: 10 });
+      view.scale = 4;
+      view.position = { x: pivot.x - 120 / 4, y: pivot.y - 10 / 4 };
+      touch(container, 'touchmove', [{ clientX: 90, clientY: 0 }, { clientX: 150, clientY: 20 }]);
+
+      expect(view.DOMtoCanvas({ x: 120, y: 10 })).toEqual({ x: 110, y: 55 });
+      expect(view.moveTo).toHaveBeenLastCalledWith(expect.objectContaining({ scale: 4 }));
     });
 
     it('keeps the zoom another handler set during the gesture', () => {
