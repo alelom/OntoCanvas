@@ -1,3 +1,16 @@
+# [2.13.0](https://github.com/alelom/OntoCanvas/compare/v2.12.1...v2.13.0) (2026-12-14)
+
+
+### Bug Fixes
+
+* **#256:** a touch and hold leaves the selection alone, and the pan keeps the graph under the fingers ([99af9e0](https://github.com/alelom/OntoCanvas/commit/99af9e0bc7869ada2d09e97211bb1edde80d09a0)), closes [#256](https://github.com/alelom/OntoCanvas/issues/256)
+* **e2e:** a name a shared hub uses selects every area, and repeated lines are found by their line number ([0b2560a](https://github.com/alelom/OntoCanvas/commit/0b2560a3160558d062806dbef1b5439b1a5d9736))
+
+
+### Features
+
+* **#256:** pan with two fingers and open the context menu with touch and hold ([aff0c27](https://github.com/alelom/OntoCanvas/commit/aff0c273cecf50b986eda5ebc1d5eb5a7a641d5a)), closes [#256](https://github.com/alelom/OntoCanvas/issues/256)
+
 ## [2.12.1](https://github.com/alelom/OntoCanvas/compare/v2.12.0...v2.12.1) (2026-12-14)
 
 
