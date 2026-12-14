@@ -415,7 +415,7 @@ export function selectAreas(changedFiles, config, importersOf = () => [], packag
       }
     }
     // A file read by usage (style.css, the page skeleton, the shared state): the areas of the feature modules that use the names on
-    // its changed lines (#198). A name used by no feature module, or a line that names nothing, leaves it the hub it is listed as.
+    // its changed lines (#198). A name used by no feature module or by any hub, or a line that names nothing, leaves it the hub it is listed as.
     const usageKind = config.byUsage?.[file];
     if (usageKind && lineChangesOf && usersOf) {
       const change = lineChangesOf(file);
