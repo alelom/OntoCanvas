@@ -112,6 +112,28 @@ session.ready = true;
     expect(wiringModules('src/main.ts', change([], ['  getGraph: currentGraphIndex ?? session.x,']), knownHere, { isHub })).toEqual({ modules: ['src/graph/drawnGraphIndex.ts'], untraced: [] });
   });
 
+  it('finds a repeated line by its line number, in the call it was changed in', () => {
+    const twice = `import { initSidePanel } from './ui/sidePanel/initSidePanel';
+import { setupSearch } from './ui/search';
+import { session } from './state/appState';
+
+initSidePanel({
+  getGraph: () => session.graph,
+});
+setupSearch({
+  getGraph: () => session.graph,
+});
+`;
+    const found = wiringModules(
+      'src/main.ts',
+      { added: ['  getGraph: () => session.graph,'], addedAt: [9], removed: [], before: twice, after: twice },
+      new Set([...knownHere, 'src/ui/search.ts']),
+      { isHub }
+    );
+
+    expect(found).toEqual({ modules: ['src/ui/search.ts'], untraced: [] });
+  });
+
   it('cannot trace a line at the top level that names only shared state', () => {
     expect(wiringModules('src/main.ts', change([], ['session.ready = true;']), knownHere, { isHub })).toEqual({ modules: [], untraced: ['session.ready = true;'] });
   });

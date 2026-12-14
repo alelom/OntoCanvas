@@ -115,7 +115,7 @@ function* enclosingLines(lines, index) {
  * (`isHub`: `session.x` says nothing about which feature changed). A line left with none is given to the call it is inside
  * (`getGraph: () => {` in `initSidePanel({ … })`), outwards to the top level. Blank lines, comments and punctuation use nothing.
  * A line given to nothing is `untraced`.
- * @param {{ added: string[], removed: string[], before: string, after: string }} change
+ * @param {{ added: string[], removed: string[], before: string, after: string, addedAt?: number[], removedAt?: number[] }} change
  * @param {{ isHub?: (module: string) => boolean }} options
  */
 export function wiringModules(file, change, known, { isHub = () => false } = {}) {
@@ -124,18 +124,19 @@ export function wiringModules(file, change, known, { isHub = () => false } = {})
   const untraced = [];
   /** The feature modules a line names. */
   const featuresOf = (line) => [...new Set(identifiers(line).filter((n) => names.has(n)).map((n) => names.get(n)))].filter((m) => !isHub(m));
-  /** The feature modules of the calls around a line of `text`, the nearest that names one. */
-  function enclosingFeatures(raw, text) {
+  /** The feature modules of the calls around a line of `text` (at line `at`, or found by its text), the nearest that names one. */
+  function enclosingFeatures(raw, text, at) {
     const lines = text.split(/\r?\n/);
-    const index = lines.indexOf(raw);
-    if (index < 0) return [];
+    // By its line number when known: a line repeated in two calls belongs to the one it was changed in.
+    const index = at ? at - 1 : lines.indexOf(raw);
+    if (index < 0 || index >= lines.length) return [];
     for (const i of enclosingLines(lines, index)) {
       const found = featuresOf(lines[i]);
       if (found.length) return found;
     }
     return [];
   }
-  const consider = (raw, text) => {
+  const consider = (raw, text, at) => {
     const line = raw.trim();
     if (neutral(line)) return;
     const imported = /^import\s+(type\s)?[^;]*?from\s*['"]([^'"]+)['"]/.exec(line);
@@ -156,12 +157,12 @@ export function wiringModules(file, change, known, { isHub = () => false } = {})
       return;
     }
     const found = featuresOf(line);
-    const given = found.length ? found : enclosingFeatures(raw, text);
+    const given = found.length ? found : enclosingFeatures(raw, text, at);
     if (given.length) for (const module of given) modules.add(module);
     else untraced.push(raw);
   };
-  for (const raw of change.added) consider(raw, change.after);
-  for (const raw of change.removed) consider(raw, change.before);
+  change.added.forEach((raw, i) => consider(raw, change.after, change.addedAt?.[i]));
+  change.removed.forEach((raw, i) => consider(raw, change.before, change.removedAt?.[i]));
   return { modules: [...modules], untraced };
 }
 
@@ -438,9 +439,12 @@ export function selectAreas(changedFiles, config, importersOf = () => [], packag
           for (const name of list) {
             if (stuck) break;
             const users = usersOfName(name, side);
-            const features = users.filter((user) => !matchesAny(user, config.everything));
-            if (!features.length) stuck = users.length ? `${name} is used only by a shared hub` : `${name} is used by no module`;
-            for (const user of features) namesOfModule.set(user, [...new Set([...(namesOfModule.get(user) ?? []), name])]);
+            // A hub's use of the name can reach any area (the skeleton puts `.modal-content` on modals whose modules never
+            // spell it), so a hub among the users selects everything, even beside feature modules.
+            const hub = users.find((user) => matchesAny(user, config.everything));
+            if (hub) stuck = `${name} is used by a shared hub, ${hub}`;
+            else if (!users.length) stuck = `${name} is used by no module`;
+            for (const user of users) namesOfModule.set(user, [...new Set([...(namesOfModule.get(user) ?? []), name])]);
           }
         }
         const placed = stuck ? [] : [...namesOfModule].map(([module, used]) => [module, used, ownersThroughImports(module)]);

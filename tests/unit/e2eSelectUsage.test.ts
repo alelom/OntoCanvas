@@ -41,6 +41,14 @@ describe('usageNames: CSS', () => {
     expect(usageNames('css', change(['    width: 100%;'], ['    width: 50%;'], CSS, before)).names).toEqual({ after: ['searchQuery'], before: ['searchQuery'] });
   });
 
+  it('finds a repeated line by its line number, in the rule it was changed in', () => {
+    // `display: flex;` is on line 3 and on line 7: the change on line 7 is the second rule's.
+    const css = '.first {\n  display: flex;\n}\n.second {\n  color: red;\n  display: flex;\n}\n';
+    const found = usageNames('css', { ...change(['  display: flex;'], [], css, css), addedAt: [6] });
+
+    expect(found.names.after).toEqual(['second']);
+  });
+
   it('cannot trace a rule with no class or id (body), and skips comments and closing braces', () => {
     expect(usageNames('css', change(['  margin: 0;', '/* The report (#231). */', '}']))).toEqual({ names: { after: [], before: [] }, untraced: ['  margin: 0;'] });
   });
@@ -92,8 +100,12 @@ describe('selectAreas with a file read by usage', () => {
     expect(selection.reasons.sparql).toEqual(['src/style.css (checks-result, checks-severity: src/ui/sidePanel/checksTab.ts)']);
   });
 
-  it('leaves out a shared hub that uses a name when a feature module uses it too', () => {
-    expect(select(['    width: 100%;']).areas).toEqual(['search']);
+  it('selects everything for a name a shared hub uses, even when a feature module uses it too', () => {
+    // The hub's own use can be anywhere: the page skeleton puts `.modal-content` on modals whose modules never spell it.
+    const selection = select(['    width: 100%;']);
+
+    expect(selection.all).toBe(true);
+    expect(selection.notes['src/style.css']).toBe('searchQuery is used by a shared hub, src/graph/applyFilter.ts');
   });
 
   it('selects everything for a rule it cannot trace, a name no module uses, or one only a hub uses', () => {
