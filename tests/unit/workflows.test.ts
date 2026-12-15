@@ -67,6 +67,13 @@ describe('the pull request checks (test.yml)', () => {
     expect(needsOf(gate).sort()).toEqual(Object.keys(wf.jobs).filter((j) => j !== 'ready-to-merge').sort());
   });
 
+  it('builds the documentation in strict mode, so a broken link fails the pull request (#258)', () => {
+    const docs = wf.jobs.docs;
+    expect(docs.name).toBe('Docs');
+    expect(runs(docs)).toContain('npm run docs:build');
+    expect(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).scripts['docs:build']).toContain('--strict');
+  });
+
   describe('draft pull requests (#219)', () => {
     const notDraft = "github.event_name != 'pull_request' || github.event.pull_request.draft == false";
     const areaJobs = Object.entries(wf.jobs).filter(([id]) => id.startsWith('e2e-') && id !== 'e2e-select');
@@ -246,6 +253,18 @@ describe('the release and the deployment', () => {
     expect(needsOf(deploy.jobs.mirror)).toContain('gate');
     expect(JSON.stringify(deploy.jobs.gate)).toContain('github.event.workflow_run.head_sha');
     expect(runs(deploy.jobs.gate)).toContain('exit 1');
+  });
+
+  it('deploy and mirror build the documentation into dist/docs, after the app (#258): Vite empties dist first', () => {
+    for (const job of ['deploy', 'mirror']) {
+      const steps = workflows['deploy.yml'].jobs[job].steps ?? [];
+      const app = steps.findIndex((s) => s.run === 'npm run build');
+      const docs = steps.findIndex((s) => s.run === 'npm run docs:build');
+      expect(app, job).toBeGreaterThanOrEqual(0);
+      expect(docs, job).toBeGreaterThan(app);
+      expect(steps.some((s) => s.uses?.startsWith('astral-sh/setup-uv')), job).toBe(true);
+    }
+    expect(readFileSync(join(ROOT, 'zensical.toml'), 'utf8').split(/\r?\n/)).toContain('site_dir = "dist/docs"');
   });
 
   it('the verification of main queues a push behind the one running, whatever else is running', () => {

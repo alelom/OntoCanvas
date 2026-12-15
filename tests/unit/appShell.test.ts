@@ -72,4 +72,16 @@ describe('the save group', () => {
     expect(group.style.flexDirection).toBe('column');
     expect([...group.children].map((child) => child.id)).toEqual(['saveChanges', 'overwriteFileWrap', 'serializerSelect']);
   });
+
+  it('has a Help link in the toolbar that opens the documentation in a new tab (#258)', async () => {
+    const { DOCS_URL } = await import('../../src/utils/siteInfo');
+    const help = render().querySelector<HTMLAnchorElement>('#helpDocsLink');
+
+    expect(help).not.toBeNull();
+    expect(help!.closest('#controls'), 'in the toolbar, which embedded mode hides').not.toBeNull();
+    expect(help!.getAttribute('href')).toBe(DOCS_URL);
+    expect(help!.target).toBe('_blank');
+    expect(help!.rel).toContain('noopener');
+    expect(help!.textContent?.trim()).toBe('Help');
+  });
 });

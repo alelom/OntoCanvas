@@ -3,7 +3,7 @@
  * repository as the fallback, and never anything that is not an http(s) address (it ends up in an href).
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { resolveRepoUrl, UPSTREAM_REPO_URL } from '../../src/utils/siteInfo';
+import { resolveRepoUrl, resolveDocsUrl, DOCS_DEV_URL, UPSTREAM_REPO_URL } from '../../src/utils/siteInfo';
 
 describe('resolveRepoUrl', () => {
   it('falls back to the upstream repository when nothing is configured', () => {
@@ -49,5 +49,20 @@ describe('REPO_URL', () => {
     vi.stubEnv('VITE_REPO_URL', 'https://github.com/SomeOrg/OntoCanvas');
     vi.resetModules();
     expect((await import('../../src/utils/siteInfo')).REPO_URL).toBe('https://github.com/SomeOrg/OntoCanvas');
+  });
+});
+
+// The user documentation (#258) is built into <site>/docs/, next to the app. A dev server serves none: there the link
+// opens `npm run docs:serve`.
+describe('resolveDocsUrl', () => {
+  it('is docs/ under the base the app is served from', () => {
+    expect(resolveDocsUrl('/OntoCanvas/', false)).toBe('/OntoCanvas/docs/');
+    expect(resolveDocsUrl('./', false)).toBe('./docs/');
+    expect(resolveDocsUrl('/OntoCanvas', false)).toBe('/OntoCanvas/docs/');
+  });
+
+  it('is the docs preview server under a dev server', () => {
+    expect(resolveDocsUrl('/', true)).toBe(DOCS_DEV_URL);
+    expect(DOCS_DEV_URL).toBe('http://localhost:8000/');
   });
 });
