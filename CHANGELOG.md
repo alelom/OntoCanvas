@@ -1,3 +1,10 @@
+# [2.14.0](https://github.com/alelom/OntoCanvas/compare/v2.13.0...v2.14.0) (2026-12-15)
+
+
+### Features
+
+* **#258:** a Zensical docs site built into dist/docs, and a Help link in the toolbar ([9fe2045](https://github.com/alelom/OntoCanvas/commit/9fe20452b9b017e6d1f1a47be7d61bcbdb58f3ad)), closes [#258](https://github.com/alelom/OntoCanvas/issues/258) [#controls](https://github.com/alelom/OntoCanvas/issues/controls)
+
 # [2.13.0](https://github.com/alelom/OntoCanvas/compare/v2.12.1...v2.13.0) (2026-12-14)
 
 
