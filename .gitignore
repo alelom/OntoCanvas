@@ -32,3 +32,6 @@ test-results/
 # Larger parts of examples/datasets/run-parts, written on demand to try the size checks (#223)
 examples/datasets/run-parts/part-0003.nq.gz
 examples/datasets/run-parts/part-0004.nq.gz
+
+# Zensical's build cache (npm run docs:build / docs:serve, #258)
+.cache/

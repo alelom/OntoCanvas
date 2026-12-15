@@ -1,0 +1,95 @@
+# The user documentation (#258), built with Zensical (https://zensical.org/) into dist/docs/, next to the app built by
+# `npm run build`, so that the deployed site serves it at <site>/docs/. Build: `npm run docs:build`; preview: `npm run docs:serve`.
+[project]
+site_name = "OntoCanvas documentation"
+site_description = "How to view and edit ontologies, and explore their data, with OntoCanvas."
+repo_url = "https://github.com/alelom/OntoCanvas"
+repo_name = "alelom/OntoCanvas"
+docs_dir = "docs"
+site_dir = "dist/docs"
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = "getting-started.md" },
+  { "The canvas" = [
+    { "Moving around and selecting" = "canvas.md" },
+    { "Search" = "search.md" },
+    { "Keyboard, mouse and touch" = "reference/keyboard-and-touch.md" },
+  ] },
+  { "Editing" = [
+    { "Classes" = "editing/classes.md" },
+    { "Relationships" = "editing/relationships.md" },
+    { "Data properties" = "editing/data-properties.md" },
+    { "Annotation properties" = "editing/annotation-properties.md" },
+    { "Undo, redo and delete" = "editing/undo-and-delete.md" },
+  ] },
+  { "OWL constructs" = [
+    { "Restrictions" = "owl/restrictions.md" },
+    { "Class expressions" = "owl/class-expressions.md" },
+    { "Imported and external terms" = "owl/imports-and-external-terms.md" },
+  ] },
+  { "Display" = [
+    { "Layouts" = "display/layouts.md" },
+    { "Display configuration" = "display/display-config.md" },
+    { "Descriptions and images" = "display/descriptions-and-images.md" },
+  ] },
+  { "Saving" = "saving.md" },
+  { "Term URIs and versions" = "uris-and-versions.md" },
+  { "Data and queries" = [
+    { "SPARQL queries" = "data/sparql.md" },
+    { "Individuals" = "data/individuals.md" },
+    { "Data files and folders" = "data/data-files-and-folders.md" },
+    { "Checks (SHACL)" = "data/checks.md" },
+  ] },
+  { "Embedding" = "embedding.md" },
+  { "Reference" = [
+    { "URL parameters" = "reference/url-parameters.md" },
+    { "Examples" = "examples.md" },
+    { "Comparison with other tools" = "comparison.md" },
+  ] },
+  { "Troubleshooting" = "troubleshooting.md" },
+]
+
+[project.theme]
+language = "en"
+logo = "assets/OntoCanvas.png"
+favicon = "assets/OntoCanvas.png"
+features = [
+  "content.code.copy",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight = {}
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true

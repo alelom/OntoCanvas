@@ -78,6 +78,13 @@ jobs:
         env:
           VITE_BASE_PATH: /OntoCanvas/
 
+      # The user documentation (#258), into dist/docs: after the app, as Vite empties dist.
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Build the documentation
+        run: npm run docs:build
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
@@ -138,6 +145,14 @@ jobs:
           VITE_BASE_PATH: /OntoCanvas/
           # The version link in the bottom bar names the repository this copy is served from.
           VITE_REPO_URL: https://github.com/${{ env.MIRROR_REPO }}
+
+      - name: Setup uv
+        if: steps.key.outputs.present == 'true'
+        uses: astral-sh/setup-uv@v6
+
+      - name: Build the documentation
+        if: steps.key.outputs.present == 'true'
+        run: npm run docs:build
 
       - name: Push dist to the mirror repo
         if: steps.key.outputs.present == 'true'

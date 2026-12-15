@@ -42,6 +42,19 @@ jobs:
         env:
           INTERNAL_NAME_PATTERNS: ${{ secrets.INTERNAL_NAME_PATTERNS }}
 
+  # The user documentation (#258), built in strict mode: a broken link or a page missing from the navigation fails it.
+  docs:
+    name: Docs
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+      - name: Build the documentation
+        run: npm run docs:build
+
   unit-tests:
     name: Unit Tests
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
@@ -235,7 +248,7 @@ jobs:
   # as passed), and red if any failed or was cancelled. It reads every job's result, so a new job cannot be left out.
   ready-to-merge:
     name: Ready to merge
-    needs: [hygiene, unit-tests, e2e-select, e2e-loading, e2e-saving, e2e-layout, e2e-display-config, e2e-data-properties, e2e-relationships, e2e-nodes, e2e-annotations, e2e-external-refs, e2e-imports, e2e-search, e2e-embed, e2e-shell, e2e-sparql]
+    needs: [hygiene, docs, unit-tests, e2e-select, e2e-loading, e2e-saving, e2e-layout, e2e-display-config, e2e-data-properties, e2e-relationships, e2e-nodes, e2e-annotations, e2e-external-refs, e2e-imports, e2e-search, e2e-embed, e2e-shell, e2e-sparql]
     # Not on a draft: it would show a green gate on a pull request that cannot be merged and ran nothing.
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest

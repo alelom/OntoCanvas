@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "docs:build": "uvx --from zensical==0.1.6 zensical build --strict",
+    "docs:serve": "uvx --from zensical==0.1.6 zensical serve",
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
     "test:affected": "node scripts/unitSelect.mjs --changed --run",

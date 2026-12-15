@@ -51,6 +51,21 @@ body {
 #controls button:hover {
   background: #eee;
 }
+/* The Help link opens the documentation in a new tab (#258); it looks like the buttons around it. */
+#helpDocsLink {
+  width: fit-content;
+  margin-top: 4px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid #666;
+  background: #fff;
+  color: inherit;
+  font-size: 13.33px;
+  text-decoration: none;
+}
+#helpDocsLink:hover {
+  background: #eee;
+}
 #controls input[type="number"],
 #controls input[type="text"] {
   padding: 4px 6px;

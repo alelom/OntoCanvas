@@ -15,3 +15,17 @@ export function resolveRepoUrl(configured: string | undefined): string {
 }
 
 export const REPO_URL = resolveRepoUrl(import.meta.env.VITE_REPO_URL);
+
+/** Where `npm run docs:serve` previews the documentation. */
+export const DOCS_DEV_URL = 'http://localhost:8000/';
+
+/**
+ * The user documentation (#258): built into docs/ under the base the app is served from, so the deployed site serves it
+ * at <site>/docs/. A dev server serves no documentation, so there it is the preview server's address.
+ */
+export function resolveDocsUrl(baseUrl: string, dev: boolean): string {
+  if (dev) return DOCS_DEV_URL;
+  return `${baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`}docs/`;
+}
+
+export const DOCS_URL = resolveDocsUrl(import.meta.env.BASE_URL, import.meta.env.DEV);

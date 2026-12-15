@@ -1,9 +1,10 @@
 /**
  * The page markup: fills #app with the toolbar, the graph container, the bottom bar, the modals and their styles.
- * Moved out of main.ts (#175); it holds no state and reads nothing but the build base URL and debug mode.
+ * Moved out of main.ts (#175); it holds no state and reads nothing but the build base URL, the site's addresses and debug mode.
  */
 import { searchControlsMarkup } from './searchOptions';
 import { isDebugMode } from '../utils/debug';
+import { DOCS_URL } from '../utils/siteInfo';
 
 export function renderApp(): void {
   const app = document.getElementById('app')!;
@@ -16,6 +17,7 @@ export function renderApp(): void {
         </button>
         <input type="file" id="fileInput" accept=".ttl,.turtle,.owl,.rdf,.rdfxml,.jsonld,.json" style="display: none;" />
         <button type="button" id="manageExternalRefs" title="Manage external ontology references" style="width: fit-content; margin-top: 4px;">Manage external references</button>
+        <a id="helpDocsLink" href="${DOCS_URL}" target="_blank" rel="noopener" title="Open the OntoCanvas documentation in a new tab">Help</a>
       </div>
       <div id="vizControls" style="display: none;">
       <div style="display: flex; flex-direction: column; gap: 4px;">
