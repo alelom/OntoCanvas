@@ -46,7 +46,7 @@
     ".github/",
     ".claude/",
     ".cursor/",
-    "examples/",
+    "examples/", "docs/", "zensical.toml",
     "release.config.cjs",
     "pyproject.toml",
     "uv.lock",

@@ -44,6 +44,7 @@ nav = [
   { "Reference" = [
     { "URL parameters" = "reference/url-parameters.md" },
     { "Examples" = "examples.md" },
+    { "Comparison with other tools" = "comparison.md" },
   ] },
   { "Troubleshooting" = "troubleshooting.md" },
 ]
