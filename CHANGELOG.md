@@ -1,3 +1,16 @@
+# [2.15.0](https://github.com/alelom/OntoCanvas/compare/v2.14.0...v2.15.0) (2026-12-16)
+
+
+### Bug Fixes
+
+* **#266:** a link's search does not replace the recipient's saved search, and needs an ontology in the address ([8a7d21c](https://github.com/alelom/OntoCanvas/commit/8a7d21cf8295546a462a4ef3b8342e4e99ebd18b)), closes [#266](https://github.com/alelom/OntoCanvas/issues/266)
+
+
+### Features
+
+* **#266:** read the link's ?search= and write the search box into the address bar ([bbc0d48](https://github.com/alelom/OntoCanvas/commit/bbc0d48c6aa3eba6fc9d12bfd12d6738dcbe910d)), closes [#266](https://github.com/alelom/OntoCanvas/issues/266)
+* **#266:** the link's search fills the box on load, and the address bar follows the search box ([b9312bb](https://github.com/alelom/OntoCanvas/commit/b9312bb3cf80e8ca3d2a06b5521781affcb6c6ee)), closes [#266](https://github.com/alelom/OntoCanvas/issues/266)
+
 # [2.14.0](https://github.com/alelom/OntoCanvas/compare/v2.13.0...v2.14.0) (2026-12-15)
 
 
