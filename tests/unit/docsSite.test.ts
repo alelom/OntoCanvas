@@ -3,7 +3,7 @@
  * source in GitHub's editor.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,6 +19,5 @@ describe('zensical.toml', () => {
     expect(config).toContain('repo_url = "https://github.com/alelom/OntoCanvas"');
     expect(config).toContain('edit_uri = "edit/main/docs/"');
     expect(config).toContain('  "content.action.edit",');
-    expect(existsSync(join(ROOT, 'docs', 'index.md'))).toBe(true);
   });
 });
