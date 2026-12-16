@@ -130,7 +130,7 @@ imports it**; a file nothing places selects every area, and docs select none. Th
 | `annotations` | Annotation properties: the menu, the modals, their values, and styling nodes by annotation. | 5 |
 | `external-refs` | References to other ontologies: the references modal, prefixes, and the external nodes drawn at half opacity. | 5 |
 | `imports` | owl:imports: reading imported ontologies, their properties and versions. | 6 |
-| `search` | The search box: suggestions, scope and the outline around the matches. | 3 |
+| `search` | The search box: suggestions, scope, the outline around the matches, and a search shared by link. | 4 |
 | `embed` | The app embedded in an iframe: the compact, read-only view. | 2 |
 | `shell` | The bottom bar and what it shows about the selection. | 1 |
 | `sparql` | SPARQL queries over the loaded ontology. | 13 |

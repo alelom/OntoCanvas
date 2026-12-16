@@ -38,6 +38,7 @@ import { expandWithExternalRefs } from './externalExpansion';
 import { setupNetworkSelectionAndNavigation } from './networkSelection';
 import { persistNodePositionsFromNetwork } from './persistNodePositions';
 import { withThingNode } from './thingNode';
+import { syncSearchParamInAddressBar } from '../utils/searchParam';
 import { Network } from 'vis-network/esnext';
 
 /**
@@ -105,6 +106,9 @@ export function applyFilter(preserveView = false, draw?: DrawRequest): void {
       10
     ) || 12;
   const searchEl = document.getElementById('searchQuery') as HTMLInputElement;
+  // The address bar follows the search box, so a link copied from it opens the same search (#266). Not before an ontology
+  // is loaded: the box is still empty then, and the link's search not yet in it.
+  if (session.ttlStore) syncSearchParamInAddressBar(searchEl?.value ?? '');
   const exactMatchEl = document.getElementById(
     'searchExactMatch'
   ) as HTMLInputElement;

@@ -13,6 +13,9 @@ import { isViewSettled } from '../ui/viewSettle';
 import { areImportsSettled } from '../ui/importsSettle';
 import { pushUndoable } from '../workflows/undoRedo';
 import { storeLocalFileContent, retrieveLocalFileContent } from '../lib/localFileTokenStorage';
+import { fileState } from '../state/appState';
+import { collectDisplayConfig } from '../workflows/displayConfigFiles';
+import { loadDisplayConfigFromIndexedDB, saveDisplayConfigToIndexedDB } from '../storage/displayConfigStore';
 
 /** Use getters for state that is set after app init (e.g. when a file is loaded) so the hook always sees current values. */
 export interface EditorTestDeps {
@@ -156,6 +159,14 @@ export function attachEditorTestHook(deps: EditorTestDeps): void {
     pushUndoable: (undo: () => void, redo: () => void): void => pushUndoable(undo, redo),
     getVisibleNodeCount: (): number =>
       parseInt(document.getElementById('nodeCount')?.textContent ?? '0', 10) || 0,
+    /** Save the display config to the browser now, as the save scheduled after a change would, and wait for it. */
+    saveDisplayConfigNow: async (): Promise<void> => {
+      const config = collectDisplayConfig({ forBrowser: true });
+      if (config) await saveDisplayConfigToIndexedDB(config, fileState.loadedFilePath, fileState.loadedFileName);
+    },
+    /** The search saved in the browser with the open ontology's display config, or null when none is saved. */
+    getSavedSearch: async (): Promise<string | null> =>
+      (await loadDisplayConfigFromIndexedDB(fileState.loadedFilePath, fileState.loadedFileName))?.searchQuery ?? null,
     clearDisplayConfig: async (): Promise<void> => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
         const req = indexedDB.open('OntologyEditorDisplay', 1);

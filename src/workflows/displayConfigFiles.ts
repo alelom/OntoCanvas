@@ -10,6 +10,7 @@ import { getEdgeStyleConfig } from '../ui/edgeStyleUtils';
 import { getSearchScope } from '../ui/searchOptions';
 import { isDebugMode, debugWarn, debugLog } from '../utils/debug';
 import { withCacheBust } from '../utils/urlParams';
+import { searchToSave } from '../utils/searchParam';
 
 /**
  * `forBrowser`: the copy kept in the browser between visits, which holds positions only once the user has arranged
@@ -42,6 +43,7 @@ export function collectDisplayConfig(options: { forBrowser?: boolean } = {}): Di
     });
   }
   const displayExternalRefEl = document.getElementById('displayExternalRefs') as HTMLInputElement | null;
+  const shownSearch = (document.getElementById('searchQuery') as HTMLInputElement)?.value ?? '';
   const externalNodeLayoutEl = document.getElementById('externalNodeLayout') as HTMLSelectElement | null;
   return {
     version: DISPLAY_CONFIG_VERSION,
@@ -53,7 +55,8 @@ export function collectDisplayConfig(options: { forBrowser?: boolean } = {}): Di
     relationshipFontSize: parseInt((document.getElementById('relationshipFontSize') as HTMLInputElement)?.value, 10) || 18,
     dataPropertyFontSize: parseInt((document.getElementById('dataPropertyFontSize') as HTMLInputElement)?.value, 10) || 12,
     layoutMode: (document.getElementById('layoutMode') as HTMLSelectElement)?.value || 'hierarchical-dag',
-    searchQuery: (document.getElementById('searchQuery') as HTMLInputElement)?.value ?? '',
+    // In the browser, a link's search is not saved over the ontology's own (#267 review); a file saves what is shown.
+    searchQuery: options.forBrowser ? searchToSave(shownSearch) : shownSearch,
     searchScope: getSearchScope(),
     includeNeighbors: getSearchScope() === 'neighbours', // read by builds from before #85
     exactMatch: (document.getElementById('searchExactMatch') as HTMLInputElement)?.checked ?? true,

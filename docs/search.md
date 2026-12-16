@@ -102,6 +102,23 @@ Under **Match**, **Exact match** is ticked by default.
 Upper and lower case are ignored either way. The suggestions always list names that contain what you typed, whatever this
 option says; picking one puts its whole name in the box, so it matches.
 
+## Share a search
+
+Once an ontology is open, the address bar follows the search box: searching for `Room` adds `search=Room` to the address,
+and emptying the box takes it out. To show someone what you are looking at, search for it, then copy the address and send
+it. When they open it, the same ontology loads with the same search in the box and its matches highlighted.
+
+A link's search is shown in place of the one saved with the ontology, until you type in the box or open another
+ontology. It is not saved over yours: open the ontology again without the link and your own search is back. See
+[URL parameters](reference/url-parameters.md#search-share-a-search).
+
+A search can only be shared with an ontology opened by its address: the link needs `onto=` to open the same ontology.
+For an ontology opened from a file on your computer, the address bar does not carry the search.
+
+!!! note
+    The link carries the search text only. The **Show** option and **Exact match** are those saved with the ontology on
+    the computer that opens the link.
+
 ## What is kept
 
 The search text, the **Show** option and **Exact match** are part of the display configuration, so they are saved and

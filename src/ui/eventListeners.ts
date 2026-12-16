@@ -49,6 +49,7 @@ import { initRenameModalHeaderIcons } from './renameModalHeaderIcons';
 import { updateSearchAutocomplete } from './searchAutocomplete';
 import { attachPopover, setSearchScope, DEFAULT_SEARCH_SCOPE } from './searchOptions';
 import { initStatusBar } from './statusBar';
+import { dropLinkSearch } from '../utils/searchParam';
 
 export function setupEventListeners(): void {
   // Initialize status bar after DOM is ready
@@ -956,7 +957,9 @@ export function setupEventListeners(): void {
       }
     };
     
-    searchInput.addEventListener('input', () => {
+    searchInput.addEventListener('input', (e) => {
+      // The user typing ends a link's search (#266): the app's own restores are not trusted events.
+      if (e.isTrusted) dropLinkSearch();
       updateSearchBarStyle();
       actions.applyFilter();
       suggestionsUpdate.schedule();

@@ -11,3 +11,14 @@ export function clearSearchBox(): void {
   input.value = '';
   input.dispatchEvent(new Event(SEARCH_CLEARED));
 }
+
+/**
+ * Put a search into the box as the app restores it (saved display settings, a link's search, #266), then let the box's
+ * own listener style it and apply it, once those listeners are set up.
+ */
+export function restoreSearchBox(value: string): void {
+  const input = document.getElementById('searchQuery') as HTMLInputElement | null;
+  if (!input) return;
+  input.value = value;
+  requestAnimationFrame(() => input.dispatchEvent(new Event('input', { bubbles: true })));
+}
