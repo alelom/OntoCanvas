@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Parser, Store } from 'n3';
-import { exampleImagesOf, adiroExampleImageAvailable, sortExampleImages, resolveExampleImages, ADIRO_EXAMPLE_IMAGE } from './exampleImages';
+import { exampleImagesOf, adiroExampleImageAvailable, sortExampleImages, resolveExampleImages, ADIRO_EXAMPLE_IMAGE, ADIRO_EXAMPLE_IMAGES } from './exampleImages';
 import { parseRdfToGraph } from '../ontology/buildGraph';
 
 function storeOf(ttl: string, baseIRI?: string): Store {
@@ -20,8 +20,12 @@ const PREFIXES = `
 const DECLARED = `adiro:exampleImage a owl:AnnotationProperty .`;
 
 describe('the ADIRO exampleImage property (#142)', () => {
-  it('is the ADIRO IRI', () => {
-    expect(ADIRO_EXAMPLE_IMAGE).toBe('https://w3id.org/adiro/aec_drawing_metadata#exampleImage');
+  it('is the ADIRO IRI, in the module under its current name and the one it had before (#268)', () => {
+    expect(ADIRO_EXAMPLE_IMAGE).toBe('https://w3id.org/adiro/adiro_drawing_metadata#exampleImage');
+    expect(ADIRO_EXAMPLE_IMAGES).toEqual([
+      'https://w3id.org/adiro/adiro_drawing_metadata#exampleImage',
+      'https://w3id.org/adiro/aec_drawing_metadata#exampleImage',
+    ]);
   });
 
   it('is available when the ontology declares it as an annotation property', () => {
@@ -42,6 +46,58 @@ describe('the ADIRO exampleImage property (#142)', () => {
     const store = storeOf(`${PREFIXES} :Beam a owl:Class ; adiro:exampleImage img:Beam_01.png .`);
     expect(adiroExampleImageAvailable(store)).toBe(false);
     expect(exampleImagesOf(store, 'https://example.org/other#Beam')).toEqual([]);
+  });
+});
+
+// ADIRO's metadata module was renamed from aec_drawing_metadata to adiro_drawing_metadata (#268). An ontology written
+// against it, like adiro_facade_discipline: its own prefix for the module, an import of it, image values as prefixed names.
+describe('the ADIRO module under its current name (#268)', () => {
+  const FACADE = `
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
+@prefix img: <https://w3id.org/adiro/adiro_facade_discipline/exampleImage/> .
+@prefix : <https://w3id.org/adiro/adiro_facade_discipline#> .
+<https://w3id.org/adiro/adiro_facade_discipline> a owl:Ontology ;
+    owl:imports <https://w3id.org/adiro/adiro_drawing_metadata> .
+:CurtainWallSystem a owl:Class ;
+    rdfs:label "Curtain wall system" ;
+    admeta:exampleImage img:CurtainWallSystem_01.png .
+:UHPC a owl:Class ; admeta:exampleImage img:UHPC_02.png, img:UHPC_01.png .
+`;
+
+  it('reads the images of an ontology that imports it, written with prefixed names', () => {
+    const store = storeOf(FACADE);
+    expect(adiroExampleImageAvailable(store)).toBe(true);
+    expect(exampleImagesOf(store, 'https://w3id.org/adiro/adiro_facade_discipline#CurtainWallSystem')).toEqual([
+      'https://w3id.org/adiro/adiro_facade_discipline/exampleImage/CurtainWallSystem_01.png',
+    ]);
+    expect(exampleImagesOf(store, 'https://w3id.org/adiro/adiro_facade_discipline#UHPC').map((u) => u.split('/').pop())).toEqual([
+      'UHPC_01.png',
+      'UHPC_02.png',
+    ]);
+  });
+
+  it('is available when imported by a version IRI or its file, or declared as an annotation property', () => {
+    for (const iri of ['https://w3id.org/adiro/adiro_drawing_metadata/7.0.1', 'https://w3id.org/adiro/adiro_drawing_metadata.ttl']) {
+      expect(adiroExampleImageAvailable(storeOf(`${PREFIXES} <https://example.org/other> a owl:Ontology ; owl:imports <${iri}> .`))).toBe(true);
+    }
+    expect(
+      adiroExampleImageAvailable(storeOf(`${PREFIXES} <https://w3id.org/adiro/adiro_drawing_metadata#exampleImage> a owl:AnnotationProperty .`))
+    ).toBe(true);
+  });
+
+  it('reads the property under either name, whichever module the ontology imports', () => {
+    const store = storeOf(`${PREFIXES}
+<https://example.org/other> a owl:Ontology ; owl:imports <https://w3id.org/adiro/aec_drawing_metadata> .
+:Beam a owl:Class ; <https://w3id.org/adiro/adiro_drawing_metadata#exampleImage> img:Beam_01.png .`);
+    expect(exampleImagesOf(store, 'https://example.org/other#Beam').map((u) => u.split('/').pop())).toEqual(['Beam_01.png']);
+  });
+
+  it('is not available from another ADIRO module, nor from a look-alike address', () => {
+    for (const iri of ['https://w3id.org/adiro/adiro_facade_discipline', 'https://w3id.org/adiro/adiro_drawing_metadata_extra']) {
+      expect(adiroExampleImageAvailable(storeOf(`${PREFIXES} <https://example.org/other> a owl:Ontology ; owl:imports <${iri}> .`))).toBe(false);
+    }
   });
 });
 
