@@ -107,6 +107,9 @@ built app in Chromium (Playwright).
   Green releases and deploys. Red **opens an issue automatically** (label `main-red`) and nothing is released or deployed
   until `main` is fixed. A direct push to `main`, which the owner may do, goes through the same verification.
 - **The badges above** are the state of `main` from those two full runs.
+- **A documentation-only change** (`docs/`, `zensical.toml`, Markdown) runs no unit or E2E test, on a pull request or on
+  `main` ([`scripts/ci/docsOnly.mjs`](scripts/ci/docsOnly.mjs)). The **Docs** check still builds the site in strict mode,
+  and the change is released and deployed like any other.
 
 The E2E tests are grouped into **areas**, one per feature: [`tests/e2e/areas.json`](tests/e2e/areas.json) lists, for each area, its test
 files and the source modules that implement it. A change selects the areas that list the changed file **and the areas of the code that

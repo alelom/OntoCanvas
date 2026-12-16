@@ -74,6 +74,16 @@ describe('the pull request checks (test.yml)', () => {
     expect(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).scripts['docs:build']).toContain('--strict');
   });
 
+  it('runs nothing of the unit job for a documentation-only change: every step after the check is skipped (#264)', () => {
+    const steps = (wf.jobs['unit-tests'].steps ?? []) as { id?: string; run?: string; uses?: string; if?: string }[];
+    const check = steps.findIndex((s) => s.run?.includes('scripts/ci/docsOnly.mjs'));
+    expect(check, 'the docs-only check').toBeGreaterThan(0);
+    expect(steps[check].id).toBe('docs');
+    for (const step of steps.slice(check + 1)) {
+      expect(step.if ?? '', step.run ?? step.uses).toContain("steps.docs.outputs.docs_only != 'true'");
+    }
+  });
+
   describe('draft pull requests (#219)', () => {
     const notDraft = "github.event_name != 'pull_request' || github.event.pull_request.draft == false";
     const areaJobs = Object.entries(wf.jobs).filter(([id]) => id.startsWith('e2e-') && id !== 'e2e-select');
@@ -190,6 +200,35 @@ describe('the verification of main (main-verify.yml)', () => {
     expect((wf.on.push as { branches: string[] }).branches).toEqual(['main']);
   });
 
+  describe('a documentation-only push (#264)', () => {
+    const skipsOnDocs = "needs.changes.outputs.docs_only != 'true'";
+
+    it('is told apart by a first job, from the files the push changed, and only for a push', () => {
+      const changes = wf.jobs.changes;
+      expect(changes).toBeDefined();
+      expect(runs(changes)).toContain('scripts/ci/docsOnly.mjs');
+      expect(JSON.stringify(changes)).toContain('github.event.before');
+      expect(JSON.stringify(changes)).toContain("github.event_name == 'push'");
+      expect((changes.outputs as Record<string, string>).docs_only).toBeDefined();
+    });
+
+    it('skips the whole unit suite and the whole E2E suite', () => {
+      for (const job of ['unit', 'e2e']) {
+        expect(needsOf(wf.jobs[job]), job).toContain('changes');
+        expect(wf.jobs[job].if, job).toBe(skipsOnDocs);
+      }
+    });
+
+    it('still checks that it is the tip of main, so the run that releases is the newest one, and ends green', () => {
+      expect(wf.jobs['still-current'].if).toBe("!failure() && !cancelled() && github.event_name == 'push'");
+    });
+
+    it('leaves the badges as they were: no suite ran to report on', () => {
+      expect(needsOf(wf.jobs.publish)).toContain('changes');
+      expect(wf.jobs.publish.if).toContain(skipsOnDocs);
+    });
+  });
+
   // Release and deploy follow only a push-triggered verification, so a push it ignores is never deployed (#262).
   it('verifies a push that changes the documentation, so it is released and deployed, and still skips other Markdown', () => {
     const push = wf.on.push as { paths?: string[]; 'paths-ignore'?: string[] };
@@ -221,7 +260,7 @@ describe('the verification of main (main-verify.yml)', () => {
   });
 
   it('is one job per suite, not one per area or per test group', () => {
-    expect(Object.keys(wf.jobs).sort()).toEqual(['e2e', 'publish', 'report', 'still-current', 'unit']);
+    expect(Object.keys(wf.jobs).sort()).toEqual(['changes', 'e2e', 'publish', 'report', 'still-current', 'unit']);
     expect(Object.values(wf.jobs).some((j) => j.strategy !== undefined)).toBe(false);
   });
 

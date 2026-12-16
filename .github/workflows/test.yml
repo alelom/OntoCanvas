@@ -65,27 +65,36 @@ jobs:
         with:
           fetch-depth: 0
 
+      # A documentation-only change (docs/, zensical.toml, Markdown) runs nothing here (#264); the job still passes.
+      - name: Documentation only?
+        id: docs
+        if: github.event_name == 'pull_request'
+        run: node scripts/ci/docsOnly.mjs "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+
       - name: Setup Node.js
+        if: steps.docs.outputs.docs_only != 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
 
       - name: Install dependencies
+        if: steps.docs.outputs.docs_only != 'true'
         run: npm ci
 
       # `npm run build` (Vite) does not type-check, so without this a type error reaches main (#126).
       - name: Type-check
+        if: steps.docs.outputs.docs_only != 'true'
         run: npm run typecheck
 
       # The tests that import a changed file (Vitest's import graph), plus the few that read files from disk
       # (tests/unitSelect.json). The whole suite runs after the merge.
       - name: Run the unit tests this change touches
-        if: github.event_name == 'pull_request'
+        if: steps.docs.outputs.docs_only != 'true' && github.event_name == 'pull_request'
         run: npm run test:affected -- --base "${{ github.event.pull_request.base.sha }}" --no-worktree
 
       - name: Run all unit tests
-        if: github.event_name != 'pull_request'
+        if: steps.docs.outputs.docs_only != 'true' && github.event_name != 'pull_request'
         run: npm test
 
   # Pull requests run only the E2E areas the changed files touch (tests/e2e/areas.json, scripts/e2eSelect.mjs); a file

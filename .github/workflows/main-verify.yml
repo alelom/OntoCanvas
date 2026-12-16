@@ -32,8 +32,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A push that changes only the documentation (docs/, zensical.toml, Markdown) runs neither suite (#264): it cannot affect
+  # them. The run still ends green, so it is released and deployed. A nightly or manual run always runs both.
+  changes:
+    name: Documentation only?
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.docs.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 0
+      - id: docs
+        if: github.event_name == 'push'
+        run: node scripts/ci/docsOnly.mjs "${{ github.event.before }}" "${{ github.sha }}"
+
   unit:
     name: Unit tests (the whole suite)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +76,8 @@ jobs:
 
   e2e:
     name: E2E tests (the whole suite)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     # Pinned: ubuntu-latest is now 26.04, which this Playwright cannot install Chromium on.
     runs-on: ubuntu-24.04
     steps:
@@ -87,7 +107,8 @@ jobs:
   still-current:
     name: Is this still the tip of main?
     needs: [unit, e2e]
-    if: github.event_name == 'push'
+    # Also after a documentation-only push, whose suites were skipped.
+    if: "!failure() && !cancelled() && github.event_name == 'push'"
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -106,8 +127,9 @@ jobs:
 
   publish:
     name: Update the README badges
-    needs: [unit, e2e]
-    if: always() && github.ref == 'refs/heads/main'
+    needs: [changes, unit, e2e]
+    # Not after a documentation-only push: no suite ran to report on, so the badges stay as they were.
+    if: always() && github.ref == 'refs/heads/main' && needs.changes.outputs.docs_only != 'true'
     # A badge that cannot be written must not stop a release.
     continue-on-error: true
     runs-on: ubuntu-latest
