@@ -15,6 +15,8 @@ import { setSearchScope } from '../ui/searchOptions';
 import { debugLog, debugWarn, isDebugMode } from '../utils/debug';
 import { setHierarchyTypes, setRelaxIndividuals, setStackLeaves } from './layoutOptions';
 import { forgetNodePositions, clearPositionsBeforeLayout } from './nodePositions';
+import { searchFromLink } from '../utils/searchParam';
+import { restoreSearchBox } from '../ui/searchBox';
 
 export function applyDisplayConfig(config: DisplayConfig): void {
   canvasState.displayExternalReferences = config.displayExternalReferences ?? true;
@@ -140,15 +142,8 @@ export function applyDisplayConfig(config: DisplayConfig): void {
   // (removed numbered modes, the 'weighted' alias, or any unknown value). See issue #19.
   const normalizedLayoutMode = resolveLayoutMode(config.layoutMode);
   (document.getElementById('layoutMode') as HTMLSelectElement).value = normalizedLayoutMode;
-  const searchQueryEl = document.getElementById('searchQuery') as HTMLInputElement;
-  if (searchQueryEl) {
-    searchQueryEl.value = config.searchQuery ?? '';
-    // Trigger input event to update styling (outline, background, clear button)
-    // Use requestAnimationFrame to ensure event listeners are set up
-    requestAnimationFrame(() => {
-      searchQueryEl.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-  }
+  // A link's search wins over the one saved with the ontology (#266).
+  restoreSearchBox(searchFromLink() ?? config.searchQuery ?? '');
   setSearchScope(searchScopeFromConfig(config));
   (document.getElementById('searchExactMatch') as HTMLInputElement).checked = config.exactMatch ?? true;
   

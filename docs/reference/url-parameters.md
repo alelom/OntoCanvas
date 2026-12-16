@@ -19,6 +19,7 @@ or `?`, so that the browser does not read part of it as another parameter.
 | `onto` | The address of an ontology (`http` or `https`) | Opens that ontology when the page loads, in any format OntoCanvas reads. |
 | `data` | The address of a data file (`http` or `https`); repeat it for several files | Adds the file's data (individuals) to the ontology opened by `onto`. |
 | `checks` | The address of a checks manifest (JSON), a SPARQL query, or a SHACL shapes file; repeat it for several | Loads the checks into the session's saved queries and SHACL shapes. |
+| `search` | Text to search for | Fills the search box once the ontology has loaded, so its matches are highlighted. The address bar keeps it up to date as you search. |
 | `embed` | None, `1`, `true` or `yes` | Shows the compact, read-only embedded view, as inside an iframe. |
 | `debug` | Any value, or none | Turns on debug output in the browser's developer console. |
 | `localFile` | A token set by OntoCanvas | Opens a file from your computer in a new tab. OntoCanvas writes this parameter itself; you do not need to write it. |
@@ -69,6 +70,22 @@ https://alelom.github.io/OntoCanvas/?onto=<ONTOLOGY_URL>&data=<DATA_URL>&checks=
 
 See [Checks (SHACL)](../data/checks.md) and [SPARQL queries](../data/sparql.md).
 
+## `search`: share a search
+
+```text
+https://alelom.github.io/OntoCanvas/?onto=<ONTOLOGY_URL>&search=<TEXT>
+```
+
+When the ontology has loaded, the text is put in the search box and its matches are highlighted, as if you had typed it.
+It replaces the search saved with that ontology's display settings. It works in the embedded view too, where the search
+box is hidden but the highlight shows.
+
+You rarely need to write this parameter: once an ontology is open, the address bar follows the search box. Search for
+something, copy the address, and whoever opens it sees the same search. Emptying the box takes the parameter out.
+
+The search belongs to the ontology the link opens. If you then open another ontology, it shows that ontology's own saved
+search. See [Search](../search.md#share-a-search).
+
 ## `embed`: show the embedded view
 
 ```text
@@ -97,6 +114,7 @@ about five minutes. If it has expired, the new tab shows the **Open ontology** d
 | Link | Opens |
 |---|---|
 | [`?onto=…/building-2.0.0.ttl`](https://alelom.github.io/OntoCanvas/?onto=https://raw.githubusercontent.com/alelom/OntoCanvas/main/examples/versions/building-2.0.0.ttl) | An ontology by its address. |
+| [`?onto=…/building-2.0.0.ttl&search=Floor`](https://alelom.github.io/OntoCanvas/?onto=https://raw.githubusercontent.com/alelom/OntoCanvas/main/examples/versions/building-2.0.0.ttl&search=Floor) | The same ontology with `Floor` searched for and highlighted. |
 | [`?onto=…/query-panel.ttl&data=…/query-panel-data.ttl`](https://alelom.github.io/OntoCanvas/?onto=https%3A%2F%2Fraw.githubusercontent.com%2Falelom%2FOntoCanvas%2Fmain%2Fexamples%2Fsparql%2Fquery-panel.ttl&data=https%3A%2F%2Fraw.githubusercontent.com%2Falelom%2FOntoCanvas%2Fmain%2Fexamples%2Fsparql%2Fquery-panel-data.ttl) | An ontology with a data file added. |
 | [`?onto=…/readings.ttl&data=…&checks=…/manifest.json`](https://alelom.github.io/OntoCanvas/?onto=https%3A%2F%2Fraw.githubusercontent.com%2Falelom%2FOntoCanvas%2Fmain%2Fexamples%2Fchecks%2Freadings.ttl&data=https%3A%2F%2Fraw.githubusercontent.com%2Falelom%2FOntoCanvas%2Fmain%2Fexamples%2Fchecks%2Freadings-data.ttl&checks=https%3A%2F%2Fraw.githubusercontent.com%2Falelom%2FOntoCanvas%2Fmain%2Fexamples%2Fchecks%2Fmanifest.json) | An ontology with data and a checks manifest. |
 | [`?onto=…/version-pinned-uris.ttl&embed=1`](https://alelom.github.io/OntoCanvas/?onto=https://raw.githubusercontent.com/alelom/OntoCanvas/main/examples/uris/version-pinned-uris.ttl&embed=1) | The embedded view in a normal tab. |

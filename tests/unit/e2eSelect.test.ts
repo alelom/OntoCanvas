@@ -245,6 +245,7 @@ describe('the command line', () => {
         'tests/e2e/searchOutline.e2e.test.ts',
         'tests/e2e/searchScope.e2e.test.ts',
         'tests/e2e/searchSuggestions.e2e.test.ts',
+        'tests/e2e/searchLink.e2e.test.ts',
         'tests/e2e/embedIframe.e2e.test.ts',
         'tests/e2e/embedMode.e2e.test.ts',
       ],

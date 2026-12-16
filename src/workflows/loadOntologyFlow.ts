@@ -52,6 +52,8 @@ import { clearPositionsBeforeLayout } from './nodePositions';
 import { findImportsNewerVersions, getDefiningOntologyFromUri } from './propertyLists';
 import { clearUndoRedo } from './undoRedo';
 import { DataFactory, type Term } from 'n3';
+import { noteOntologyLoadStarted, searchFromLink } from '../utils/searchParam';
+import { restoreSearchBox } from '../ui/searchBox';
 
 /** How long, and how large (in bytes), one imported ontology may be when it is read in the background (#104). */
 export const IMPORT_READ_TIMEOUT_MS = 8000;
@@ -153,6 +155,8 @@ export async function loadTtlAndRender(
   errorMsg.style.cursor = '';
   // The notes in the bottom bar were about the ontology before (#239).
   clearNotices();
+  // The first ontology is the one a link opens; its search (#266) does not carry over to the next.
+  noteOntologyLoadStarted();
 
   try {
     // Store original TTL string to preserve format when saving
@@ -645,6 +649,9 @@ fileState.hasUnsavedChanges = false;
       // (fewer nodes → smaller Max, gentler root→leaf gap). See issue #44.
       const maxFontEl = document.getElementById('maxFontSize') as HTMLInputElement | null;
       if (maxFontEl) maxFontEl.value = String(defaultMaxFontSize(session.rawData?.nodes?.length ?? 0));
+      // No saved search to restore, but a link may name one (#266).
+      const linkSearch = searchFromLink();
+      if (linkSearch) restoreSearchBox(linkSearch);
       // Debug logging (only in debug mode)
       if (isDebugMode()) {
         debugLog('[DISPLAY CONFIG] No display config found in IndexedDB for:', fileState.loadedFileName);
