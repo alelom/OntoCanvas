@@ -5,7 +5,11 @@
  *
  * The link's search is read from the address the page was opened with, when this module loads (with the app), so that
  * the address bar can change (and follow the box) without losing it. It applies to the ontology the link opens: another
- * ontology opened later, or the user typing in the box, ends it.
+ * ontology opened later, or the user typing in the box, ends it. A link that names no ontology (`onto`, or `localFile` for
+ * a file reopened from this browser) carries no search: it would apply to whatever the recipient opens first.
+ *
+ * The link's search is shown, not kept: while it applies, the display settings saved in the browser keep the search the
+ * ontology had before (#267 review).
  */
 
 export const SEARCH_PARAM = 'search';
@@ -25,8 +29,17 @@ export function withSearchParam(href: string, query: string): string {
   return url.pathname + url.search + url.hash;
 }
 
-let linkSearch: string | null = typeof window === 'undefined' ? null : searchFromQueryString(window.location.search);
+/** Whether a query string names the ontology it opens, so that a search next to it can be shared. */
+function namesOntology(queryString: string): boolean {
+  const params = new URLSearchParams(queryString);
+  return params.has('onto') || params.has('localFile');
+}
+
+let linkSearch: string | null =
+  typeof window !== 'undefined' && namesOntology(window.location.search) ? searchFromQueryString(window.location.search) : null;
 let loadsStarted = 0;
+/** The search saved with the ontology before the link's search was shown in its place. */
+let searchUnderLink = '';
 
 /** The search the link names, while it applies: for the ontology the link opens, until the user types in the box. */
 export function searchFromLink(): string | null {
@@ -39,14 +52,27 @@ export function noteOntologyLoadStarted(): void {
   if (loadsStarted > 1) linkSearch = null;
 }
 
+/** The search the ontology's display settings had, which the link's search is shown in place of. */
+export function rememberSearchUnderLink(saved: string): void {
+  searchUnderLink = saved;
+}
+
+/** The search to save in the browser with the ontology: the one it had before while the link's search is shown. */
+export function searchToSave(searchBox: string): string {
+  return linkSearch === null ? searchBox : searchUnderLink;
+}
+
 /** The user typed in the search box: what they type is the search now. */
 export function dropLinkSearch(): void {
   linkSearch = null;
 }
 
-/** Make the address bar say what the search box says, without a new history entry, and only when it differs. */
+/**
+ * Make the address bar say what the search box says, without a new history entry, and only when it differs. Only next to
+ * the ontology it names: an address with none (a file opened from the computer) gets no search, so it cannot be shared.
+ */
 export function syncSearchParamInAddressBar(query: string): void {
   const current = window.location.pathname + window.location.search + window.location.hash;
-  const next = withSearchParam(window.location.href, query);
+  const next = withSearchParam(window.location.href, namesOntology(window.location.search) ? query : '');
   if (next !== current) window.history.replaceState(window.history.state, '', next);
 }

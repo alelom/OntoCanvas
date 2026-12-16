@@ -108,8 +108,12 @@ Once an ontology is open, the address bar follows the search box: searching for 
 and emptying the box takes it out. To show someone what you are looking at, search for it, then copy the address and send
 it. When they open it, the same ontology loads with the same search in the box and its matches highlighted.
 
-A link's search replaces the one saved with the ontology, and lasts until you type in the box or open another ontology.
-See [URL parameters](reference/url-parameters.md#search-share-a-search).
+A link's search is shown in place of the one saved with the ontology, until you type in the box or open another
+ontology. It is not saved over yours: open the ontology again without the link and your own search is back. See
+[URL parameters](reference/url-parameters.md#search-share-a-search).
+
+A search can only be shared with an ontology opened by its address: the link needs `onto=` to open the same ontology.
+For an ontology opened from a file on your computer, the address bar does not carry the search.
 
 !!! note
     The link carries the search text only. The **Show** option and **Exact match** are those saved with the ontology on

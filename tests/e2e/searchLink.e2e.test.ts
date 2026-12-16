@@ -64,6 +64,23 @@ describe('Search shared by link E2E (#266)', () => {
     expect(new URL(page.url()).searchParams.get('onto')).toBe(ONTOLOGY_URL);
   });
 
+  // #267 review: a link's search is shown, not saved over the recipient's own search for that ontology.
+  it("keeps the recipient's own saved search: a link shows its search, reopening without it shows theirs", async () => {
+    const savedSearch = () => page.evaluate(() => (window as any).__EDITOR_TEST__.getSavedSearch() as Promise<string | null>);
+    await open('');
+    await page.fill('#searchQuery', 'Wall');
+    await expect.poll(savedSearch).toBe('Wall');
+
+    await open('&search=Room');
+    await expect.poll(searchBox).toBe('Room');
+    await page.evaluate(() => (window as any).__EDITOR_TEST__.saveDisplayConfigNow());
+    expect(await savedSearch()).toBe('Wall');
+
+    await open('');
+    await expect.poll(searchBox).toBe('Wall');
+    expect(searchParam()).toBe('Wall');
+  });
+
   it('applies when embedded too: the box is hidden, the match is outlined', async () => {
     // A word no other test types: the search typed above is saved with the file's display settings and restored.
     await open('&embed=1&search=Building');

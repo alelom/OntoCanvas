@@ -77,8 +77,9 @@ https://alelom.github.io/OntoCanvas/?onto=<ONTOLOGY_URL>&search=<TEXT>
 ```
 
 When the ontology has loaded, the text is put in the search box and its matches are highlighted, as if you had typed it.
-It replaces the search saved with that ontology's display settings. It works in the embedded view too, where the search
-box is hidden but the highlight shows.
+It is shown in place of the search saved with that ontology's display settings, without replacing it: opening the
+ontology again without the link shows the saved search. It works in the embedded view too, where the search box is hidden
+but the highlight shows. `search` needs `onto` (or `localFile`) next to it; on its own it is ignored.
 
 You rarely need to write this parameter: once an ontology is open, the address bar follows the search box. Search for
 something, copy the address, and whoever opens it sees the same search. Emptying the box takes the parameter out.

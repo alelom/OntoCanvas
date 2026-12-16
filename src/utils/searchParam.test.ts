@@ -70,7 +70,7 @@ describe('the search of the link', () => {
   });
 
   it('is the one the page was opened with, whatever the address bar says later', async () => {
-    const m = await openedAt('/?search=Gamma');
+    const m = await openedAt('/?onto=a&search=Gamma');
     window.history.replaceState(null, '', '/');
     expect(m.searchFromLink()).toBe('Gamma');
   });
@@ -78,6 +78,42 @@ describe('the search of the link', () => {
   it('is none for a page opened without one', async () => {
     const m = await openedAt('/?onto=a');
     expect(m.searchFromLink()).toBeNull();
+  });
+
+  // #267 review: without the ontology, the search would apply to whatever the recipient opens first.
+  it('is none for a link that names no ontology', async () => {
+    const m = await openedAt('/?search=Beta');
+    expect(m.searchFromLink()).toBeNull();
+  });
+
+  it('applies to a file reopened from this browser (localFile), as to an ontology opened by address', async () => {
+    const m = await openedAt('/?localFile=token-1&search=Beta');
+    expect(m.searchFromLink()).toBe('Beta');
+  });
+});
+
+// #267 review: the link's search is shown, not saved over the recipient's own search for that ontology.
+describe('searchToSave', () => {
+  it('is the search saved before the link while the link applies', async () => {
+    const m = await openedAt('/?onto=a&search=Beta');
+    m.noteOntologyLoadStarted();
+    m.rememberSearchUnderLink('Wall');
+    expect(m.searchToSave('Beta')).toBe('Wall');
+  });
+
+  it('is nothing when the ontology had no saved search', async () => {
+    const m = await openedAt('/?onto=a&search=Beta');
+    m.noteOntologyLoadStarted();
+    expect(m.searchToSave('Beta')).toBe('');
+  });
+
+  it('is the search box once the user types, or without a link', async () => {
+    const linked = await openedAt('/?onto=a&search=Beta');
+    linked.rememberSearchUnderLink('Wall');
+    linked.dropLinkSearch();
+    expect(linked.searchToSave('Room')).toBe('Room');
+    const plain = await openedAt('/?onto=a');
+    expect(plain.searchToSave('Room')).toBe('Room');
   });
 });
 
@@ -88,6 +124,21 @@ describe('syncSearchParamInAddressBar', () => {
     expect(window.location.search).toBe('?onto=a&search=Beta');
     m.syncSearchParamInAddressBar('');
     expect(window.location.search).toBe('?onto=a');
+  });
+
+  it('writes no search into an address that names no ontology (a file opened from the computer), and takes one out', async () => {
+    const m = await openedAt('/');
+    m.syncSearchParamInAddressBar('Beta');
+    expect(window.location.search).toBe('');
+    window.history.replaceState(null, '', '/?search=Old');
+    m.syncSearchParamInAddressBar('Beta');
+    expect(window.location.search).toBe('');
+  });
+
+  it('writes the search next to a file reopened from this browser (localFile)', async () => {
+    const m = await openedAt('/?localFile=token-1');
+    m.syncSearchParamInAddressBar('Beta');
+    expect(window.location.search).toBe('?localFile=token-1&search=Beta');
   });
 
   it('leaves the address bar alone when it already says so: no history entry is rewritten for nothing', async () => {

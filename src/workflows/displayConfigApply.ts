@@ -15,7 +15,7 @@ import { setSearchScope } from '../ui/searchOptions';
 import { debugLog, debugWarn, isDebugMode } from '../utils/debug';
 import { setHierarchyTypes, setRelaxIndividuals, setStackLeaves } from './layoutOptions';
 import { forgetNodePositions, clearPositionsBeforeLayout } from './nodePositions';
-import { searchFromLink } from '../utils/searchParam';
+import { searchFromLink, rememberSearchUnderLink } from '../utils/searchParam';
 import { restoreSearchBox } from '../ui/searchBox';
 
 export function applyDisplayConfig(config: DisplayConfig): void {
@@ -142,8 +142,11 @@ export function applyDisplayConfig(config: DisplayConfig): void {
   // (removed numbered modes, the 'weighted' alias, or any unknown value). See issue #19.
   const normalizedLayoutMode = resolveLayoutMode(config.layoutMode);
   (document.getElementById('layoutMode') as HTMLSelectElement).value = normalizedLayoutMode;
-  // A link's search wins over the one saved with the ontology (#266).
-  restoreSearchBox(searchFromLink() ?? config.searchQuery ?? '');
+  // A link's search wins over the one saved with the ontology (#266), which is kept aside to be saved in its place.
+  const savedSearch = config.searchQuery ?? '';
+  const linkSearch = searchFromLink();
+  if (linkSearch !== null) rememberSearchUnderLink(savedSearch);
+  restoreSearchBox(linkSearch ?? savedSearch);
   setSearchScope(searchScopeFromConfig(config));
   (document.getElementById('searchExactMatch') as HTMLInputElement).checked = config.exactMatch ?? true;
   
