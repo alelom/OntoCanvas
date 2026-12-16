@@ -34,6 +34,7 @@
   ],
   "reads": {
     "README.md": ["tests/unit/e2eSelect.test.ts"],
+    "zensical.toml": ["tests/unit/docsSite.test.ts", "tests/unit/workflows.test.ts"],
     "tests/e2e/": ["tests/unit/e2eSelect.test.ts", "tests/unit/writeBadges.test.ts"],
     "scripts/": ["tests/unit/e2eSelect.test.ts", "tests/unit/writeBadges.test.ts", "tests/unit/reportMainFailure.test.ts", "tests/unit/unitSelect.test.ts"],
     ".github/workflows/": ["tests/unit/workflows.test.ts"]
