@@ -1,3 +1,10 @@
+## [2.15.1](https://github.com/alelom/OntoCanvas/compare/v2.15.0...v2.15.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **#268:** read ADIRO's exampleImage under the metadata module's current name, adiro_drawing_metadata ([c879231](https://github.com/alelom/OntoCanvas/commit/c879231c8d1d585b0b9799f239c36e97e1af5113)), closes [#268](https://github.com/alelom/OntoCanvas/issues/268)
+
 # [2.15.0](https://github.com/alelom/OntoCanvas/compare/v2.14.0...v2.15.0) (2026-12-16)
 
 
