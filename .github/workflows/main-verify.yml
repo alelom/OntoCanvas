@@ -12,8 +12,13 @@ name: Main verification
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - '**/*.md'
+    # A push that changes only Markdown is skipped, except the documentation pages under docs/: release and deploy
+    # follow only this push-triggered run, so a skipped docs change would never be published (#262). The patterns are
+    # read in order: a later one overrides an earlier one.
+    paths:
+      - '**'
+      - '!**/*.md'
+      - 'docs/**'
   schedule:
     - cron: '23 3 * * *'
   workflow_dispatch:

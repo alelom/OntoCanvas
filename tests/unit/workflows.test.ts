@@ -190,6 +190,30 @@ describe('the verification of main (main-verify.yml)', () => {
     expect((wf.on.push as { branches: string[] }).branches).toEqual(['main']);
   });
 
+  // Release and deploy follow only a push-triggered verification, so a push it ignores is never deployed (#262).
+  it('verifies a push that changes the documentation, so it is released and deployed, and still skips other Markdown', () => {
+    const push = wf.on.push as { paths?: string[]; 'paths-ignore'?: string[] };
+    expect(push['paths-ignore'], 'use paths, which can re-include docs/ after excluding Markdown').toBeUndefined();
+    // GitHub's globs: "**/" is any number of folders, none included; "**" anything; "*" anything but "/".
+    const escape = (text: string) => text.split('*').map((t) => t.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*');
+    const glob = (pattern: string) =>
+      new RegExp('^' + pattern.split('**/').map((p) => p.split('**').map(escape).join('.*')).join('(?:.*/)?') + '$');
+    // GitHub's rule: the patterns are read in order; a "!" pattern that matches excludes, a later one that matches includes again.
+    const runsFor = (files: string[]) =>
+      files.some((file) =>
+        (push.paths ?? []).reduce(
+          (on, pattern) => (pattern.startsWith('!') ? (glob(pattern.slice(1)).test(file) ? false : on) : glob(pattern).test(file) || on),
+          false
+        )
+      );
+    expect(runsFor(['docs/canvas.md'])).toBe(true);
+    expect(runsFor(['docs/editing/classes.md'])).toBe(true);
+    expect(runsFor(['src/main.ts'])).toBe(true);
+    expect(runsFor(['README.md', 'src/main.ts'])).toBe(true);
+    expect(runsFor(['README.md'])).toBe(false);
+    expect(runsFor(['tests/e2e/README.md', 'CLAUDE.md'])).toBe(false);
+  });
+
   it('runs the whole unit suite once and the whole E2E suite once, never the affected subset', () => {
     expect(runs(wf.jobs.unit)).toMatch(/npm test\b/);
     expect(runs(wf.jobs.e2e)).toContain('test:e2e:full');
