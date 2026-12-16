@@ -5,6 +5,8 @@ site_name = "OntoCanvas documentation"
 site_description = "How to view and edit ontologies, and explore their data, with OntoCanvas."
 repo_url = "https://github.com/alelom/OntoCanvas"
 repo_name = "alelom/OntoCanvas"
+# The pencil on each page opens its source in GitHub's editor (#264).
+edit_uri = "edit/main/docs/"
 docs_dir = "docs"
 site_dir = "dist/docs"
 nav = [
@@ -54,6 +56,7 @@ language = "en"
 logo = "assets/OntoCanvas.png"
 favicon = "assets/OntoCanvas.png"
 features = [
+  "content.action.edit",
   "content.code.copy",
   "content.tooltips",
   "navigation.footer",
